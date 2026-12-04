@@ -3,34 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mochi & Crumbs — ร้านขนมสุดน่ารัก</title>
-  <!-- โหลด Tailwind CSS -->
+  <title>Pink Velvet Cake — ร้านเค้กสุดน่ารักโทนชมพู (ตัวอย่างกลุ่ม)</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- โหลดฟอนต์ Inter และ Prompt สำหรับภาษาไทย-อังกฤษน่ารักอ่านง่าย -->
+
+  <!-- โหลดฟอนต์ Mali, Prompt และ Inter สำหรับฟอนต์ลายมือกลมมนสุดคิวท์ -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Mali:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Prompt', 'Inter', 'sans-serif'],
+            sans: ['Mali', 'Prompt', 'Inter', 'sans-serif'],
+            cute: ['Mali', 'Prompt', 'sans-serif'],
           },
           colors: {
-            cream: '#FFF9F5',
-            blush: '#FFE4EC',
-            berry: '#E86A92',
-            berryDark: '#C94B73',
-            caramel: '#C68B59',
-            cocoa: '#5C3D2E',
-            mint: '#E3F6EE',
-            lavender: '#F1EBFF',
+            cream: '#FFF2F7',
+            blush: '#FFCCE1',
+            berry: '#FF5C97',
+            berryDark: '#D93873',
+            caramel: '#E86A92',
+            cocoa: '#6E354B',
+            mint: '#FFE3EE',
+            lavender: '#F8D8EB',
+            butter: '#FFE8F1',
           },
           boxShadow: {
-            soft: '0 10px 30px -10px rgba(232, 106, 146, 0.22)',
-            card: '0 8px 24px -6px rgba(92, 61, 46, 0.08)',
+            soft: '0 10px 25px -8px rgba(255, 92, 151, 0.35)',
+            card: '0 10px 25px -8px rgba(244, 114, 182, 0.22)',
+            cuteBtn: '0 4px 0 #D93873',
           }
         }
       }
@@ -39,232 +42,227 @@
 
   <style>
     body {
-      background-color: #FFF9F5;
-      color: #5C3D2E;
+      background-color: #FFF2F7;
+      color: #6E354B;
       overflow-x: hidden;
     }
-    /* ลายจุดพาสเทลอ่อนๆ เพิ่มความน่ารัก */
+    /* ลายจุดและหัวใจสีชมพูพาสเทล สไตล์คาเฟ่ร้านเค้ก */
     .bg-polka {
-      background-image: radial-gradient(#F8C8D8 1.25px, transparent 1.25px);
-      background-size: 24px 24px;
+      background-color: #FFF2F7;
+      background-image:
+        radial-gradient(#FFB3D1 1.7px, transparent 1.7px),
+        radial-gradient(#FFD6E7 1.7px, transparent 1.7px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
     }
     /* ซ่อน scrollbar ของแถบหมวดหมู่บนมือถือแต่ยังเลื่อนได้ */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.95) translateY(6px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .animate-pop {
-      animation: popIn 0.25s ease-out forwards;
-    }
-  </style>
-</head>
-<body class="bg-polka min-h-screen flex flex-col">
+/* ... existing code ... -->
+  <!-- Toast แจ้งเตือนมุมขวาล่าง -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- แถบแจ้งเตือนระบบ (Toast Notification) -->
-  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+  <!-- แถบกันสาดร้านเค้กลายทางสีชมพูสลับครีมชมพูด้านบนสุด -->
+  <div class="h-3 w-full bg-[repeating-linear-gradient(90deg,#FF7AA8_0px,#FF7AA8_18px,#FFE3EE_18px,#FFE3EE_36px,#FFB3D1_36px,#FFB3D1_54px)]"></div>
 
-  <!-- ส่วนหัวของร้านขนม -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-pink-100 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <!-- โลโก้และชื่อร้าน -->
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-pink-200 via-rose-100 to-amber-100 flex items-center justify-center text-2xl shadow-inner border border-pink-200/70">
-          🧁
+  <!-- ส่วนหัวของร้านเค้กโทนชมพู -->
+  <header class="sticky top-0 z-30 bg-pink-50/95 backdrop-blur-md border-b-2 border-pink-200 shadow-xs">
+    <div class="max-w-lg sm:max-w-5xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3.5 flex items-center justify-between gap-2">
+      <!-- โลโก้และชื่อร้านเค้ก -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="relative w-10 h-10 sm:w-12 sm:h-12 rounded-[20px] bg-gradient-to-br from-pink-300 via-rose-200 to-pink-100 flex items-center justify-center text-2xl sm:text-3xl shadow-inner border-2 border-pink-300 shrink-0 animate-float">
+          🎂
+          <span class="absolute -top-1.5 -right-1.5 text-xs">🎀</span>
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-lg sm:text-xl font-bold text-cocoa tracking-tight">Mochi &amp; Crumbs</h1>
-            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-pink-100 text-berryDark">GROUP DEMO</span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-base sm:text-xl font-bold text-cocoa tracking-tight truncate">Pink Velvet Cake</h1>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-200/80 text-berryDark border border-pink-300 shrink-0">✿ CAKE</span>
           </div>
-          <p class="text-xs text-cocoa/65">หน้าเว็บตัวอย่างกลุ่ม • ร้านขนมโฮมเมดน่ารักๆ พร้อมระบบแอดมิน</p>
+          <p class="text-[11px] sm:text-xs text-cocoa/75 truncate flex items-center gap-1">
+            <span id="firebase-dot" class="w-2 h-2 rounded-full bg-pink-400 inline-block"></span>
+            <span id="firebase-status-text">กำลังเชื่อมต่อ Firebase...</span>
+          </p>
         </div>
       </div>
 
       <!-- ปุ่มสลับโหมดหน้าร้าน / ระบบแอดมิน -->
-      <div class="flex items-center gap-2">
-        <span id="sync-badge" class="hidden sm:inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          เชื่อมต่อฐานข้อมูลกลางแล้ว
-        </span>
-
+      <div class="flex items-center gap-1.5 shrink-0">
         <button
           id="btn-shop-view"
           type="button"
-          class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-berry text-white shadow-soft hover:bg-berryDark active:scale-95"
+          class="px-3.5 py-2 rounded-full text-xs font-bold transition flex items-center gap-1 bg-berry text-white shadow-soft hover:bg-berryDark active:scale-95"
         >
-          <span>🍓</span>
-          <span>หน้าร้านขนม</span>
+          <span>🍰</span>
+          <span>หน้าร้านเค้ก</span>
         </button>
 
         <button
           id="btn-admin-view"
           type="button"
-          class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-cocoa border border-pink-200 hover:bg-pink-50 active:scale-95"
+          class="px-3.5 py-2 rounded-full text-xs font-bold transition flex items-center gap-1 bg-white text-berryDark border-2 border-pink-200 hover:bg-pink-100 active:scale-95"
         >
-          <span>🔐</span>
-          <span>ระบบแอดมิน</span>
+          <span>🐱</span>
+          <span>แอดมิน</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- เนื้อหาหลัก -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+  <main class="flex-1 max-w-lg sm:max-w-5xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-7">
 
-    <!-- ==================== โหมดหน้าร้านขนม (CUSTOMER VIEW) ==================== -->
-    <section id="shop-section" class="space-y-6 animate-pop">
-      <!-- แบนเนอร์ต้อนรับน่ารักๆ -->
-      <div class="rounded-3xl bg-gradient-to-r from-pink-100 via-rose-50 to-amber-100 p-5 sm:p-7 border border-pink-200/80 shadow-card flex flex-col md:flex-row items-center justify-between gap-5">
-        <div class="space-y-2 text-center md:text-left">
-          <span class="inline-block px-3 py-1 rounded-full bg-white/90 text-berryDark text-xs font-semibold shadow-sm">
-            ✨ ตัวอย่างกลุ่ม • SWEET SHOP SHOWCASE
+    <!-- ==================== โหมดหน้าร้านเค้ก (CUSTOMER VIEW) ==================== -->
+    <section id="shop-section" class="space-y-4 sm:space-y-6 animate-pop">
+      <!-- แบนเนอร์ต้อนรับน่ารักๆ ธีมร้านเค้กโทนชมพู -->
+      <div class="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-pink-200 via-rose-100 to-pink-100 p-4 sm:p-6 border-2 border-white shadow-card flex items-center justify-between gap-3">
+        <span class="absolute -bottom-2 -left-2 text-4xl opacity-25 select-none">🌸</span>
+        <span class="absolute top-1.5 right-24 text-sm opacity-70 select-none">🩷</span>
+
+        <div class="space-y-1.5 relative z-10">
+          <span class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-white text-berryDark text-[10px] sm:text-xs font-bold shadow-xs border border-pink-200">
+            🎀 ตัวอย่างกลุ่ม • PINK CAKE HOUSE
           </span>
-          <h2 class="text-2xl sm:text-3xl font-bold text-cocoa leading-snug">
-            เติมความหวานให้วันธรรมดา <span class="text-berry">น่ารักขึ้นอีกเท่าตัว</span>
+          <h2 class="text-lg sm:text-2xl font-bold text-cocoa leading-snug">
+            เค้กโฮมเมดสีชมพู <span class="text-berry underline decoration-wavy decoration-pink-400">ละมุนทุกคำ</span> ♡
           </h2>
-          <p class="text-xs sm:text-sm text-cocoa/75 max-w-xl">
-            หน้าเว็บตัวอย่างสำหรับนำเสนอผลงานกลุ่ม แสดงเมนูขนม แบ่งหมวดหมู่ที่พิมพ์เพิ่มเองได้ อัปโหลดรูปภาพ และแสดงราคาพร้อมหน่วย <span class="font-bold text-berryDark">BAHT</span> แบบเรียลไทม์จากฐานข้อมูลกลาง
+          <p class="text-[11px] sm:text-xs text-cocoa/80">
+            เค้กอบสดใหม่ ราคา <span class="font-bold text-berryDark bg-white/90 px-1.5 py-0.5 rounded-lg">BAHT</span> อัปเดตจาก Firebase เรียลไทม์
           </p>
         </div>
-        <div class="flex items-center gap-2 sm:gap-3 text-3xl sm:text-4xl select-none bg-white/70 px-4 py-3 rounded-2xl border border-white">
-          <span class="hover:scale-110 transition">🍓</span>
-          <span class="hover:scale-110 transition">🍩</span>
-          <span class="hover:scale-110 transition">🥐</span>
-          <span class="hover:scale-110 transition">🍮</span>
+
+        <div class="grid grid-cols-2 gap-1.5 text-xl sm:text-2xl select-none bg-white/90 p-2.5 rounded-[22px] border-2 border-pink-200 shadow-xs shrink-0">
+          <span class="animate-float">🎂</span>
+          <span>🍓</span>
+          <span>🍰</span>
+          <span class="animate-float">🧁</span>
         </div>
       </div>
 
       <!-- แถบค้นหาและตัวกรองหมวดหมู่ -->
-      <div class="space-y-4">
-        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-          <!-- แถบหมวดหมู่ที่สร้างอัตโนมัติจากหมวดหมู่ที่แอดมินเพิ่ม -->
-          <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-            <!-- ปุ่มหมวดหมู่จะถูกสร้างโดย JavaScript -->
-          </div>
-
-          <!-- ช่องค้นหาขนม -->
-          <div class="relative w-full sm:w-64 shrink-0">
-            <input
-              id="search-input"
-              type="text"
-              placeholder="ค้นหาชื่อขนม..."
-              class="w-full pl-9 pr-4 py-2 rounded-2xl bg-white border border-pink-200 text-sm text-cocoa placeholder:text-cocoa/45 focus:outline-none focus:ring-2 focus:ring-berry/40 transition"
-            />
-            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm">🔍</span>
-          </div>
+      <div class="space-y-2.5">
+        <div class="relative w-full">
+          <input
+            id="search-input"
+            type="text"
+            placeholder="ค้นหาเค้กสุดน่ารัก..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-full bg-white border-2 border-pink-200 text-xs sm:text-sm text-cocoa placeholder:text-cocoa/45 focus:outline-none focus:border-berry transition shadow-xs"
+          />
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm">🍰</span>
         </div>
+
+        <!-- แถบหมวดหมู่ที่สร้างอัตโนมัติ (มีแท็บทั้งหมดแสดงทุกรูปที่แอดมินใส่) -->
+        <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
       </div>
 
       <!-- สถานะกำลังโหลด -->
-      <div id="shop-loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        <div class="bg-white rounded-3xl p-4 border border-pink-100 animate-pulse space-y-3">
-          <div class="h-44 bg-pink-100/70 rounded-2xl"></div>
-          <div class="h-4 bg-pink-100/70 rounded w-2/3"></div>
-          <div class="h-4 bg-pink-100/70 rounded w-1/2"></div>
+      <div id="shop-loading" class="grid grid-cols-2 gap-3 sm:gap-5">
+        <div class="bg-white rounded-3xl p-3 border border-pink-100 animate-pulse space-y-2.5">
+          <div class="h-32 bg-pink-100/70 rounded-2xl"></div>
+          <div class="h-3.5 bg-pink-100/70 rounded w-3/4"></div>
+          <div class="h-3.5 bg-pink-100/70 rounded w-1/2"></div>
         </div>
-        <div class="bg-white rounded-3xl p-4 border border-pink-100 animate-pulse space-y-3">
-          <div class="h-44 bg-pink-100/70 rounded-2xl"></div>
-          <div class="h-4 bg-pink-100/70 rounded w-2/3"></div>
-          <div class="h-4 bg-pink-100/70 rounded w-1/2"></div>
-        </div>
-        <div class="bg-white rounded-3xl p-4 border border-pink-100 animate-pulse space-y-3 hidden lg:block">
-          <div class="h-44 bg-pink-100/70 rounded-2xl"></div>
-          <div class="h-4 bg-pink-100/70 rounded w-2/3"></div>
-          <div class="h-4 bg-pink-100/70 rounded w-1/2"></div>
+        <div class="bg-white rounded-3xl p-3 border border-pink-100 animate-pulse space-y-2.5">
+          <div class="h-32 bg-pink-100/70 rounded-2xl"></div>
+          <div class="h-3.5 bg-pink-100/70 rounded w-3/4"></div>
+          <div class="h-3.5 bg-pink-100/70 rounded w-1/2"></div>
         </div>
       </div>
 
-      <!-- กริดแสดงรายการขนม (แบ่งเป็น 2 ฝั่งชัดเจนบนหน้าจอ) -->
-      <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6"></div>
+      <!-- กริดแสดงรูปภาพและเมนูขนมแบ่งเป็น 2 ฝั่งบนโทรศัพท์มือถือ -->
+      <div id="product-grid" class="grid grid-cols-2 gap-3 sm:gap-5"></div>
 
-      <!-- กรณีไม่พบขนม -->
-      <div id="empty-state" class="hidden text-center py-14 px-4 bg-white/80 rounded-3xl border border-dashed border-pink-200">
-        <div class="text-5xl mb-3">🍪</div>
-        <h3 class="text-base font-bold text-cocoa">ยังไม่มีรายการขนมในหมวดนี้</h3>
-        <p class="text-xs sm:text-sm text-cocoa/65 mt-1">ลองเปลี่ยนหมวดหมู่ หรือเข้าไปเพิ่มขนมใหม่ได้ที่ระบบแอดมินค่ะ</p>
+      <!-- กรณีไม่พบเค้ก -->
+      <div id="empty-state" class="hidden text-center py-12 px-4 bg-white/85 rounded-3xl border-2 border-dashed border-pink-200">
+        <div class="text-4xl mb-2">🎂</div>
+        <h3 class="text-sm sm:text-base font-bold text-cocoa">ยังไม่มีรายการเค้กในหมวดนี้</h3>
+        <p class="text-xs text-cocoa/65 mt-1">ลองเปลี่ยนหมวดหมู่ หรือเข้าไปเพิ่มเค้กใหม่ได้ที่ระบบแอดมินค่ะ</p>
       </div>
     </section>
 
     <!-- ==================== โหมดระบบแอดมิน (ADMIN VIEW) ==================== -->
-    <section id="admin-section" class="hidden space-y-6 animate-pop">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-pink-200 shadow-card">
-        <div>
-          <div class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-lavender text-purple-800 mb-1">
-            <span>🛠️ ADMIN STUDIO</span>
+    <section id="admin-section" class="hidden space-y-4 sm:space-y-6 animate-pop">
+      <div class="flex items-center justify-between gap-2 bg-white p-4 rounded-3xl border-2 border-pink-200 shadow-card">
+        <div class="min-w-0">
+          <div class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-pink-100 text-berryDark mb-1">
+            <span>🎀 ADMIN</span>
             <span>•</span>
-            <span>ฐานข้อมูลกลาง</span>
+            <span>Firebase Cloud</span>
           </div>
-          <h2 class="text-xl sm:text-2xl font-bold text-cocoa">จัดการเมนูขนม รูปภาพ หมวดหมู่ และราคา</h2>
-          <p class="text-xs sm:text-sm text-cocoa/65 mt-0.5">
-            สามารถพิมพ์ชื่อหมวดหมู่เอง เพิ่มรูปภาพขนมจากเครื่องหรือลิงก์ URL และกำหนดราคา (แสดงผลเป็น ราคา ... BAHT)
-          </p>
+          <h2 class="text-base sm:text-xl font-bold text-cocoa truncate">จัดการเมนูเค้ก &amp; หมวดหมู่</h2>
         </div>
 
         <button
           id="btn-reset-form"
           type="button"
-          class="px-4 py-2 rounded-2xl bg-pink-50 text-berryDark border border-pink-200 text-xs sm:text-sm font-semibold hover:bg-pink-100 transition self-start sm:self-auto"
+          class="px-3 py-2 rounded-2xl bg-pink-100 text-berryDark border border-pink-200 text-xs font-semibold hover:bg-pink-200 transition shrink-0"
         >
-          ➕ สร้างเมนูใหม่
+          ➕ เค้กใหม่
         </button>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- ฟอร์มเพิ่ม / แก้ไขข้อมูลขนม (5 คอลัมน์บนจอใหญ่) -->
-        <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-pink-200 shadow-card">
-          <h3 id="form-heading" class="text-lg font-bold text-cocoa mb-4 flex items-center gap-2">
-            <span>🍰</span>
-            <span>เพิ่มขนมใหม่ลงฐานข้อมูลกลาง</span>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+        <!-- ฟอร์มเพิ่ม / แก้ไขข้อมูลเค้ก -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-4 sm:p-6 border-2 border-pink-200 shadow-card">
+          <h3 id="form-heading" class="text-base sm:text-lg font-bold text-cocoa mb-3.5 flex items-center gap-2">
+            <span>🎂</span>
+            <span>เพิ่มเค้กใหม่ลง Firebase</span>
           </h3>
+
+          <form id="sweet-form" class="space-y-3.5">
+            <input type="hidden" id="editing-id" value="" />
+
+            <!-- ชื่อเค้ก -->
+            <div>
+              <label for="sweet-name" class="block text-xs font-semibold text-cocoa mb-1">
+                ชื่อเค้ก <span class="text-berry">*</span>
+              </label>
+              <input
+                id="sweet-name"
+                type="text"
+                required
+                placeholder="เช่น สตรอว์เบอร์รีชอร์ตเค้ก, เค้กโบว์ชมพู"
+                class="w-full px-3.5 py-2.5 rounded-2xl bg-cream border border-pink-200 text-sm text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40"
+              />
+            </div>
+
             <!-- หมวดหมู่: พิมพ์เพิ่มหมวดหมู่เองได้ และเลือกได้มากกว่า 1 หมวด -->
             <div class="space-y-2">
               <label for="sweet-category-input" class="block text-xs font-semibold text-cocoa">
-                หมวดหมู่ขนม (เพิ่มเองได้ และเลือกได้มากกว่า 1 หมวด) <span class="text-berry">*</span>
+                หมวดหมู่เค้ก (เพิ่มเองได้ &amp; เลือกได้หลายหมวด) <span class="text-berry">*</span>
               </label>
 
-              <!-- กล่องแสดงหมวดหมู่ที่เลือกไว้สำหรับขนมชิ้นนี้ -->
               <div id="selected-categories-box" class="flex flex-wrap gap-1.5 min-h-[38px] p-2 rounded-2xl bg-cream border border-pink-200 items-center">
                 <span class="text-[11px] text-cocoa/50 px-1">ยังไม่ได้เลือกหมวดหมู่...</span>
               </div>
 
-              <!-- ช่องพิมพ์เพิ่มหมวดหมู่ใหม่เอง -->
               <div class="flex gap-2">
                 <input
                   id="sweet-category-input"
                   type="text"
-                  placeholder="พิมพ์ชื่อหมวดหมู่ใหม่ แล้วกดเพิ่ม..."
-                  class="flex-1 px-3.5 py-2 rounded-2xl bg-cream border border-pink-200 text-sm text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40"
+                  placeholder="พิมพ์ชื่อหมวดหมู่ใหม่..."
+                  class="flex-1 min-w-0 px-3 py-2 rounded-2xl bg-cream border border-pink-200 text-xs sm:text-sm text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40"
                 />
                 <button
                   id="btn-add-category"
                   type="button"
-                  class="px-3.5 py-2 rounded-2xl bg-pink-100 hover:bg-pink-200 text-berryDark text-xs font-bold border border-pink-200 transition shrink-0"
+                  class="px-3 py-2 rounded-2xl bg-pink-100 hover:bg-pink-200 text-berryDark text-xs font-bold border border-pink-200 transition shrink-0"
                 >
                   + เพิ่มหมวด
                 </button>
               </div>
 
-              <!-- รายการหมวดหมู่ที่มีอยู่ทั้งหมด ให้คลิกเลือก/ยกเลิกได้หลายหมวด -->
               <div>
-                <p class="text-[11px] text-cocoa/60 mb-1.5">คลิกเลือกหมวดหมู่ที่มีอยู่ (เลือกได้หลายหมวด):</p>
+                <p class="text-[11px] text-cocoa/60 mb-1">คลิกเลือกหมวดหมู่ (เลือกได้มากกว่า 1 หมวด):</p>
                 <div id="quick-category-chips" class="flex flex-wrap gap-1.5"></div>
               </div>
             </div>
 
             <!-- ส่วนราคา: มีคำว่า “ราคา” ช่องใส่ราคา และคำว่า “บาท” เป็นภาษาอังกฤษ (BAHT) -->
-            <div class="p-3.5 rounded-2xl bg-rose-50/80 border border-pink-200/80">
-              <label for="sweet-price" class="block text-xs font-semibold text-cocoa mb-2">
-                กำหนดราคาสินค้า <span class="text-berry">*</span>
+            <div class="p-3 rounded-2xl bg-pink-100/70 border border-pink-200">
+              <label for="sweet-price" class="block text-xs font-semibold text-cocoa mb-1.5">
+                กำหนดราคาเค้ก <span class="text-berry">*</span>
               </label>
-              <div class="flex items-center gap-2.5 bg-white px-3.5 py-2 rounded-2xl border border-pink-200 shadow-inner">
-                <span class="text-sm font-bold text-berryDark shrink-0 select-none">ราคา</span>
+              <div class="flex items-center gap-2 bg-white px-3 py-2 rounded-2xl border border-pink-200 shadow-inner">
+                <span class="text-xs sm:text-sm font-bold text-berryDark shrink-0 select-none">ราคา</span>
                 <input
                   id="sweet-price"
                   type="number"
@@ -272,33 +270,31 @@
                   min="0"
                   required
                   placeholder="0.00"
-                  class="w-full text-base font-bold text-cocoa bg-transparent focus:outline-none text-right pr-1"
+                  class="w-full text-sm sm:text-base font-bold text-cocoa bg-transparent focus:outline-none text-right pr-1"
                 />
-                <span class="text-sm font-extrabold tracking-wider text-caramel shrink-0 select-none">BAHT</span>
+                <span class="text-xs sm:text-sm font-extrabold tracking-wider text-berryDark shrink-0 select-none">BAHT</span>
               </div>
-              <p class="text-[11px] text-cocoa/60 mt-1.5">
-                ตัวอย่างการแสดงผล: <span class="font-semibold text-cocoa">ราคา</span> 65 <span class="font-bold text-berryDark">BAHT</span>
+              <p class="text-[11px] text-cocoa/70 mt-1">
+                แสดงผล: <span class="font-semibold text-cocoa">ราคา</span> 125 <span class="font-bold text-berryDark">BAHT</span>
               </p>
             </div>
 
-            <!-- ส่วนเพิ่มภาพเอง: อัปโหลดไฟล์รูปจากเครื่อง หรือใส่ลิงก์รูปภาพ -->
+            <!-- ส่วนเพิ่มภาพเอง -->
             <div class="space-y-2.5">
               <label class="block text-xs font-semibold text-cocoa">
-                รูปภาพขนม (เพิ่มภาพเองได้)
+                รูปภาพเค้ก (เพิ่มภาพเองได้)
               </label>
 
-              <!-- ปุ่มอัปโหลดไฟล์ภาพจากเครื่อง -->
               <label
                 for="sweet-image-file"
-                class="flex flex-col items-center justify-center gap-1.5 p-3.5 rounded-2xl border-2 border-dashed border-pink-300 bg-pink-50/50 hover:bg-pink-50 cursor-pointer transition text-center"
+                class="flex flex-col items-center justify-center gap-1.5 p-3.5 rounded-2xl border-2 border-dashed border-pink-300 bg-pink-50/70 hover:bg-pink-100/60 cursor-pointer transition text-center"
               >
                 <span class="text-2xl">📸</span>
-                <span class="text-xs font-semibold text-berryDark">คลิกเพื่อเลือกรูปภาพจากอุปกรณ์</span>
+                <span class="text-xs font-semibold text-berryDark">คลิกเพื่อเลือกรูปภาพเค้กจากอุปกรณ์</span>
                 <span class="text-[11px] text-cocoa/60">รองรับ JPG, PNG, WEBP (ระบบปรับขนาดให้อัตโนมัติ)</span>
                 <input id="sweet-image-file" type="file" accept="image/*" class="hidden" />
               </label>
 
-              <!-- ช่องใส่ลิงก์ URL รูปภาพเพิ่มเติม -->
               <div>
                 <input
                   id="sweet-image-url"
@@ -308,14 +304,13 @@
                 />
               </div>
 
-              <!-- ตัวอย่างภาพพรีวิว -->
               <div class="relative rounded-2xl overflow-hidden border border-pink-200 bg-cream h-40 flex items-center justify-center">
                 <img
                   id="sweet-image-preview"
-                  src="https://placehold.co/600x400/FFE4EC/5C3D2E?text=Sweet+Preview"
-                  alt="ตัวอย่างรูปภาพขนม"
+                  src="https://placehold.co/600x400/FFD6E7/6E354B?text=Pink+Cake+Preview"
+                  alt="ตัวอย่างรูปภาพเค้ก"
                   class="w-full h-full object-cover"
-                  onerror="this.src='https://placehold.co/600x400/FFE4EC/5C3D2E?text=Sweet+Preview'"
+                  onerror="this.src='https://placehold.co/600x400/FFD6E7/6E354B?text=Pink+Cake+Preview'"
                 />
                 <button
                   id="btn-clear-image"
@@ -335,7 +330,7 @@
               <textarea
                 id="sweet-desc"
                 rows="2"
-                placeholder="เช่น หวานกำลังดี หอมเนยสดแท้..."
+                placeholder="เช่น เนื้อเค้กชิฟฟ่อนนุ่มละมุน วิปครีมสดสตรอว์เบอร์รี..."
                 class="w-full px-3.5 py-2 rounded-2xl bg-cream border border-pink-200 text-sm text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40"
               ></textarea>
             </div>
@@ -345,15 +340,15 @@
               <button
                 id="btn-submit-sweet"
                 type="submit"
-                class="flex-1 py-3 px-4 rounded-2xl bg-berry hover:bg-berryDark text-white font-semibold text-sm shadow-soft transition active:scale-[0.99] flex items-center justify-center gap-2"
+                class="flex-1 py-3 px-4 rounded-2xl bg-berry hover:bg-berryDark text-white font-semibold text-xs sm:text-sm shadow-soft transition active:scale-[0.99] flex items-center justify-center gap-1.5"
               >
                 <span>💾</span>
-                <span id="submit-btn-text">บันทึกขนมลงฐานข้อมูลกลาง</span>
+                <span id="submit-btn-text">บันทึกลงฐานข้อมูล Firebase</span>
               </button>
               <button
                 id="btn-cancel-edit"
                 type="button"
-                class="hidden px-4 py-3 rounded-2xl bg-gray-100 hover:bg-gray-200 text-cocoa font-semibold text-sm transition"
+                class="hidden px-3.5 py-3 rounded-2xl bg-gray-100 hover:bg-gray-200 text-cocoa font-semibold text-xs sm:text-sm transition"
               >
                 ยกเลิก
               </button>
@@ -361,31 +356,27 @@
           </form>
         </div>
 
-        <!-- ตาราง/รายการขนมทั้งหมดในฐานข้อมูลกลาง (7 คอลัมน์บนจอใหญ่) -->
-        <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-pink-200 shadow-card space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-pink-100 pb-3.5">
+        <!-- รายการเค้กทั้งหมดในฐานข้อมูลกลาง -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-4 sm:p-6 border-2 border-pink-200 shadow-card space-y-3.5">
+          <div class="flex items-center justify-between gap-2 border-b border-pink-100 pb-3">
             <div>
-              <h3 class="text-lg font-bold text-cocoa flex items-center gap-2">
-                <span>📋</span>
-                <span>รายการขนมทั้งหมด</span>
+              <h3 class="text-base sm:text-lg font-bold text-cocoa flex items-center gap-1.5">
+                <span>🍰</span>
+                <span>รายการเค้กใน Firebase</span>
               </h3>
-              <p class="text-xs text-cocoa/60">จำนวนทั้งหมด: <span id="admin-total-count" class="font-bold text-berryDark">0</span> รายการ</p>
+              <p class="text-xs text-cocoa/60">ทั้งหมด: <span id="admin-total-count" class="font-bold text-berryDark">0</span> รายการ</p>
             </div>
 
-            <div class="flex items-center gap-2">
-              <button
-                id="btn-seed-samples"
-                type="button"
-                class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-caramel border border-amber-200 text-xs font-semibold transition"
-              >
-                ✨ เติมขนมตัวอย่าง
-              </button>
-            </div>
+            <button
+              id="btn-seed-samples"
+              type="button"
+              class="px-3 py-1.5 rounded-xl bg-pink-100 hover:bg-pink-200 text-berryDark border border-pink-200 text-xs font-semibold transition shrink-0"
+            >
+              ✨ เติมตัวอย่างเค้ก
+            </button>
           </div>
 
-          <div id="admin-item-list" class="space-y-3">
-            <!-- รายการขนมสำหรับแอดมินจะแสดงที่นี่ -->
-          </div>
+          <div id="admin-item-list" class="space-y-2.5"></div>
         </div>
       </div>
     </section>
@@ -393,11 +384,11 @@
   </main>
 
   <!-- ส่วนท้าย -->
-  <footer class="bg-white/80 border-t border-pink-100 py-5 px-4 text-center text-xs text-cocoa/65 mt-8">
-    <p>🧁 Mochi &amp; Crumbs Sweet Shop — ระบบจัดการร้านขนมพร้อมฐานข้อมูลกลางแบบเรียลไทม์</p>
+  <footer class="bg-pink-50/90 border-t-2 border-pink-200 py-5 px-4 text-center text-xs text-cocoa/75 mt-8">
+    <p>🎂 Pink Velvet Cake — ระบบจัดการร้านเค้กโทนชมพูพร้อมฐานข้อมูลกลางแบบเรียลไทม์ ♡</p>
   </footer>
 
-  <!-- โมดอลยืนยันการลบรายการ (แทนการใช้ confirm()) -->
+  <!-- โมดอลยืนยันการลบรายการ -->
   <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-xs p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 border border-pink-200 shadow-xl space-y-4 animate-pop text-center">
       <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl mx-auto">
@@ -491,7 +482,6 @@
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // -------------------- การตั้งค่าฐานข้อมูลกลาง --------------------
     const appId = typeof __app_id !== "undefined" ? __app_id : "sweet-shop-default";
     const firebaseConfig = typeof __firebase_config !== "undefined"
       ? JSON.parse(__firebase_config)
@@ -509,7 +499,6 @@
     let currentUser = null;
     let isCloudReady = false;
 
-    // ตัวแปรสถานะในหน่วยความจำ (ใช้ร่วมกับฐานข้อมูลกลาง)
     let sweetsData = [];
     let selectedCategory = "ทั้งหมด";
     let searchQuery = "";
@@ -519,84 +508,49 @@
     let formSelectedCategories = [];
     let customCreatedCategories = [];
 
-    // รายการขนมตัวอย่างเริ่มต้นสำหรับกรณีฐานข้อมูลยังว่างอยู่
     const SAMPLE_SWEETS = [
       {
-        name: "สตรอว์เบอร์รีชีสพายถ้วยน่ารัก",
-        categories: ["เค้ก & พาย", "เมนูแนะนำ"],
-        category: "เค้ก & พาย",
-        price: 85,
-        description: "ครีมชีสเนื้อเนียนละมุนตัดกับซอสสตรอว์เบอร์รีเปรี้ยวอมหวาน",
-        image: "https://placehold.co/600x400/FFE4EC/5C3D2E?text=Strawberry+Cheesecake",
+        name: "สตรอว์เบอร์รีชอร์ตเค้กครีมสด",
+        categories: ["เค้กสตรอว์เบอร์รี", "เมนูแนะนำ"],
+        category: "เค้กสตรอว์เบอร์รี",
+        price: 125,
+        description: "เนื้อสปันจ์วานิลลานุ่มฟู สลับชั้นวิปครีมสดและสตรอว์เบอร์รีลูกโต",
+        image: "https://placehold.co/600x400/FFD6E7/6E354B?text=Strawberry+Shortcake",
         createdAt: Date.now() - 40000
       },
       {
-        name: "ดังโงะสามสีซอสมิทาราชิ",
-        categories: ["ขนมญี่ปุ่น", "ทานเล่น"],
-        category: "ขนมญี่ปุ่น",
-        price: 55,
-        description: "แป้งดังโงะหนึบหนับนุ่มละมุน เสิร์ฟพร้อมซอสหวานหอมกำลังดี",
-        image: "https://placehold.co/600x400/E3F6EE/5C3D2E?text=Sweet+Dango",
+        name: "พิงก์เวลเวตครีมชีสเค้ก",
+        categories: ["เค้กปอนด์", "ครีมชีส"],
+        category: "เค้กปอนด์",
+        price: 145,
+        description: "เค้กกำมะหยี่สีชมพูละมุน ตัดกับครีมชีสฟรอสติ้งหอมหวานกำลังดี",
+        image: "https://placehold.co/600x400/FFC2DC/6E354B?text=Pink+Velvet+Cake",
         createdAt: Date.now() - 30000
       },
       {
-        name: "มาการองพาสเทลกล่อง 4 ชิ้น",
-        categories: ["มาการอง", "ของขวัญ"],
-        category: "มาการอง",
-        price: 120,
-        description: "เปลือกอัลมอนด์บางกรอบ ไส้กานาชรสละมุนสีพาสเทลสดใส",
-        image: "https://placehold.co/600x400/F1EBFF/5C3D2E?text=Pastel+Macaron",
+        name: "คัพเค้กโบว์ชมพูริบบิ้น",
+        categories: ["คัพเค้ก", "เค้กวันเกิด"],
+        category: "คัพเค้ก",
+        price: 75,
+        description: "คัพเค้กบัตเตอร์ครีมสีชมพูพาสเทล ตกแต่งโบว์น่ารักสุดคิวท์",
+        image: "https://placehold.co/600x400/FFE3EE/6E354B?text=Pink+Ribbon+Cupcake",
         createdAt: Date.now() - 20000
       },
       {
-        name: "พุดดิ้งคาราเมลนมสด",
-        categories: ["พุดดิ้ง & เยลลี่", "เมนูแนะนำ"],
-        category: "พุดดิ้ง & เยลลี่",
-        price: 60,
-        description: "เนื้อพุดดิ้งเด้งเนียน หอมกลิ่นวานิลลาและคาราเมลโฮมเมด",
-        image: "https://placehold.co/600x400/FFF1D6/5C3D2E?text=Caramel+Pudding",
+        name: "โรลเค้กซากุระสตรอว์เบอร์รี",
+        categories: ["โรลเค้ก", "เมนูแนะนำ"],
+        category: "โรลเค้ก",
+        price: 95,
+        description: "แยมโรลเนื้อนุ่มสีชมพูอ่อน สอดไส้ครีมนมสดและเนื้อสตรอว์เบอร์รี",
+        image: "https://placehold.co/600x400/F9D5E5/6E354B?text=Pink+Roll+Cake",
         createdAt: Date.now() - 10000
       }
     ];
 // ... existing code ... -->
-    // -------------------- การเรนเดอร์หน้าร้านและหน้าแอดมิน --------------------
-    // ดึงรายการหมวดหมู่ทั้งหมดของขนม 1 ชิ้น (รองรับทั้งแบบหลายหมวดและข้อมูลเก่าแบบหมวดเดียว)
-    function getItemCategories(item) {
-      if (Array.isArray(item.categories) && item.categories.length > 0) {
-        return item.categories.map((c) => String(c).trim()).filter(Boolean);
-      }
-      if (item.category && String(item.category).trim()) {
-        return [String(item.category).trim()];
-      }
-      return [];
-    }
-
-    function getUniqueCategories() {
-      const set = new Set();
-      sweetsData.forEach((item) => {
-        getItemCategories(item).forEach((cat) => set.add(cat));
-      });
-      customCreatedCategories.forEach((cat) => {
-        if (cat && cat.trim()) set.add(cat.trim());
-      });
-      formSelectedCategories.forEach((cat) => {
-        if (cat && cat.trim()) set.add(cat.trim());
-      });
-      return Array.from(set);
-    }
-
-    function renderCategoryTabs() {
-      const tabsEl = document.getElementById("category-tabs");
-      const categories = ["ทั้งหมด", ...getUniqueCategories()];
-
-      if (!categories.includes(selectedCategory)) {
-        selectedCategory = "ทั้งหมด";
-      }
-
       tabsEl.innerHTML = categories
         .map((cat) => {
           const active = cat === selectedCategory;
-          const label = cat === "ทั้งหมด" ? `🍬 ทั้งหมด (${sweetsData.length})` : `🍡 ${escapeHtml(cat)}`;
+          const label = cat === "ทั้งหมด" ? `🎂 ทั้งหมด (${sweetsData.length})` : `🍰 ${escapeHtml(cat)}`;
           return `
             <button
               type="button"
@@ -604,7 +558,7 @@
               class="cat-tab shrink-0 px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition ${
                 active
                   ? "bg-berry text-white shadow-soft"
-                  : "bg-white text-cocoa border border-pink-200 hover:bg-pink-50"
+                  : "bg-white text-cocoa border border-pink-200 hover:bg-pink-100"
               }"
             >
               ${label}
@@ -612,175 +566,56 @@
           `;
         })
         .join("");
-
-      tabsEl.querySelectorAll(".cat-tab").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          selectedCategory = btn.getAttribute("data-category");
-          renderCategoryTabs();
-          renderShopGrid();
-        });
-      });
-    }
-
-    // แสดงหมวดหมู่ที่กำลังเลือกในฟอร์มแอดมิน และรายการหมวดหมู่ให้คลิกเลือกได้หลายหมวด
-    function renderAdminCategorySelector() {
-      const selectedBox = document.getElementById("selected-categories-box");
-      const chipsContainer = document.getElementById("quick-category-chips");
-      const allCategories = getUniqueCategories();
-
-      if (formSelectedCategories.length === 0) {
-        selectedBox.innerHTML = `<span class="text-[11px] text-cocoa/50 px-1">ยังไม่ได้เลือกหมวดหมู่ (เลือกได้มากกว่า 1 หมวด)...</span>`;
-      } else {
-        selectedBox.innerHTML = formSelectedCategories
-          .map(
-            (cat) => `
-              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-berry text-white text-xs font-semibold shadow-xs">
-                <span>${escapeHtml(cat)}</span>
-                <button
-                  type="button"
-                  data-remove-cat="${escapeHtml(cat)}"
-                  class="btn-remove-selected-cat hover:bg-white/20 rounded-full w-4 h-4 flex items-center justify-center text-[11px] leading-none"
-                  title="นำหมวดหมู่นี้ออก"
-                >
-                  ✕
-                </button>
-              </span>
-            `
-          )
-          .join("");
-
-        selectedBox.querySelectorAll(".btn-remove-selected-cat").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const target = btn.getAttribute("data-remove-cat");
-            formSelectedCategories = formSelectedCategories.filter((c) => c !== target);
-            renderAdminCategorySelector();
-          });
-        });
-      }
-
-      if (allCategories.length === 0) {
-        chipsContainer.innerHTML = `<span class="text-[11px] text-cocoa/55">พิมพ์ชื่อหมวดหมู่ด้านบนแล้วกด "+ เพิ่มหมวด" ได้เลยค่ะ</span>`;
-        return;
-      }
-
-      chipsContainer.innerHTML = allCategories
-        .map((cat) => {
-          const isSelected = formSelectedCategories.includes(cat);
-          return `
-            <button
-              type="button"
-              data-cat-chip="${escapeHtml(cat)}"
-              class="quick-cat-chip text-[11px] px-2.5 py-1 rounded-full border font-medium transition flex items-center gap-1 ${
-                isSelected
-                  ? "bg-berry/15 text-berryDark border-berry font-bold"
-                  : "bg-pink-50 hover:bg-pink-100 text-cocoa border-pink-200"
-              }"
-            >
-              <span>${isSelected ? "✓" : "+"}</span>
-              <span>${escapeHtml(cat)}</span>
-            </button>
-          `;
-        })
-        .join("");
-
-      chipsContainer.querySelectorAll(".quick-cat-chip").forEach((chip) => {
-        chip.addEventListener("click", () => {
-          const cat = chip.getAttribute("data-cat-chip");
-          if (formSelectedCategories.includes(cat)) {
-            formSelectedCategories = formSelectedCategories.filter((c) => c !== cat);
-          } else {
-            formSelectedCategories.push(cat);
-          }
-          renderAdminCategorySelector();
-        });
-      });
-    }
-
-    function addCategoryFromInput() {
-      const input = document.getElementById("sweet-category-input");
-      const raw = input.value.trim();
-      if (!raw) return;
-
-      if (!customCreatedCategories.includes(raw)) {
-        customCreatedCategories.push(raw);
-      }
-      if (!formSelectedCategories.includes(raw)) {
-        formSelectedCategories.push(raw);
-      }
-      input.value = "";
-      renderAdminCategorySelector();
-      renderCategoryTabs();
-    }
-
-    function renderShopGrid() {
-      const grid = document.getElementById("product-grid");
-      const emptyState = document.getElementById("empty-state");
-      const q = searchQuery.trim().toLowerCase();
-
-      const filtered = sweetsData.filter((item) => {
-        const cats = getItemCategories(item);
-        const matchCat = selectedCategory === "ทั้งหมด" || cats.includes(selectedCategory);
-        const matchQuery =
-          !q ||
-          (item.name || "").toLowerCase().includes(q) ||
-          cats.some((c) => c.toLowerCase().includes(q)) ||
-          (item.description || "").toLowerCase().includes(q);
-        return matchCat && matchQuery;
-      });
-
-      if (filtered.length === 0) {
-        grid.innerHTML = "";
-        emptyState.classList.remove("hidden");
-        return;
-      }
-
+// ... existing code ... -->
       emptyState.classList.add("hidden");
-      const fallbackImg = "https://placehold.co/600x400/FFE4EC/5C3D2E?text=Sweet+Treat";
+      const fallbackImg = "https://placehold.co/600x400/FFD6E7/6E354B?text=Pink+Cake";
 
       grid.innerHTML = filtered
         .map((item) => {
           const imgSrc = item.image && item.image.trim() ? item.image.trim() : fallbackImg;
           const cats = getItemCategories(item);
-          const categoryBadges = (cats.length > 0 ? cats : ["ขนมหวาน"])
+          const categoryBadges = (cats.length > 0 ? cats : ["เค้กโฮมเมด"])
             .map(
               (c) => `
-                <span class="px-2.5 py-0.5 rounded-full bg-white/95 backdrop-blur-xs text-berryDark text-[11px] font-semibold shadow-sm border border-pink-100">
-                  ${escapeHtml(c)}
+                <span class="px-2 py-0.5 rounded-full bg-white/95 backdrop-blur-xs text-berryDark text-[10px] font-bold shadow-xs border border-pink-200">
+                  🎀 ${escapeHtml(c)}
                 </span>
               `
             )
             .join("");
 
           return `
-            <article class="group bg-white rounded-3xl overflow-hidden border border-pink-100 shadow-card hover:shadow-soft hover:-translate-y-1 transition duration-300 grid grid-cols-1 sm:grid-cols-2">
-              <!-- ฝั่งซ้าย: รูปภาพขนม -->
-              <div class="relative h-52 sm:h-full min-h-[190px] bg-pink-50 overflow-hidden">
-                <img
-                  src="${escapeHtml(imgSrc)}"
-                  alt="${escapeHtml(item.name)}"
-                  class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                  onerror="this.src='${fallbackImg}'"
-                />
-                <div class="absolute top-3 left-3 right-3 flex flex-wrap gap-1.5">
-                  ${categoryBadges}
+            <article class="group bg-white rounded-[26px] overflow-hidden border-2 border-pink-200/80 shadow-card hover:shadow-soft hover:-translate-y-0.5 transition duration-300 flex flex-col">
+              <div class="relative aspect-square w-full bg-pink-100/70 overflow-hidden p-1.5 pb-0">
+                <div class="w-full h-full rounded-[20px] overflow-hidden relative">
+                  <img
+                    src="${escapeHtml(imgSrc)}"
+                    alt="${escapeHtml(item.name)}"
+                    class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                    onerror="this.src='${fallbackImg}'"
+                  />
+                  <div class="absolute top-2 left-2 right-2 flex flex-wrap gap-1">
+                    ${categoryBadges}
+                  </div>
                 </div>
               </div>
 
-              <!-- ฝั่งขวา: รายละเอียดขนมและราคา BAHT -->
-              <div class="p-4 sm:p-5 flex flex-col justify-between gap-3">
-                <div class="space-y-1.5">
-                  <h3 class="text-base sm:text-lg font-bold text-cocoa line-clamp-2">${escapeHtml(item.name)}</h3>
-                  <p class="text-xs text-cocoa/65 line-clamp-3">
-                    ${escapeHtml(item.description || "ขนมแสนอร่อยจากร้าน Mochi & Crumbs")}
+              <div class="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-2.5 bg-gradient-to-b from-white to-pink-50/40">
+                <div class="space-y-1">
+                  <h3 class="text-xs sm:text-base font-bold text-cocoa line-clamp-1 flex items-center gap-1">
+                    <span class="text-berry text-[11px]">🩷</span>
+                    <span class="truncate">${escapeHtml(item.name)}</span>
+                  </h3>
+                  <p class="text-[11px] sm:text-xs text-cocoa/70 line-clamp-2 leading-relaxed">
+                    ${escapeHtml(item.description || "เค้กโฮมเมดแสนอร่อยจากร้าน Pink Velvet Cake")}
                   </p>
                 </div>
 
-                <!-- แสดงคำว่า “ราคา” ช่อง/กรอบแสดงราคา และคำว่า “BAHT” -->
-                <div class="pt-3 border-t border-pink-100 flex items-center justify-between gap-2">
-                  <span class="text-xs sm:text-sm font-semibold text-cocoa/75">ราคา</span>
-                  <div class="flex items-center gap-1.5 bg-rose-50/90 px-3 py-1.5 rounded-2xl border border-pink-200/80">
-                    <span class="text-base sm:text-lg font-extrabold text-berryDark">${formatPriceNumber(item.price)}</span>
-                    <span class="text-xs font-extrabold tracking-wider text-caramel">BAHT</span>
+                <div class="pt-2 border-t border-dashed border-pink-200 flex items-center justify-between gap-1">
+                  <span class="text-[11px] sm:text-xs font-bold text-cocoa/80">ราคา</span>
+                  <div class="flex items-center gap-1 bg-gradient-to-r from-pink-100 to-rose-100 px-2.5 py-1 rounded-full border border-pink-200 shadow-2xs">
+                    <span class="text-xs sm:text-base font-extrabold text-berryDark">${formatPriceNumber(item.price)}</span>
+                    <span class="text-[10px] sm:text-xs font-extrabold tracking-wider text-berry">BAHT</span>
                   </div>
                 </div>
               </div>
@@ -789,204 +624,38 @@
         })
         .join("");
     }
-
-    function renderAdminList() {
-      const listEl = document.getElementById("admin-item-list");
-      const countEl = document.getElementById("admin-total-count");
-      countEl.textContent = sweetsData.length;
-
-      if (sweetsData.length === 0) {
-        listEl.innerHTML = `
-          <div class="text-center py-10 px-4 rounded-2xl bg-cream border border-dashed border-pink-200">
-            <p class="text-sm font-semibold text-cocoa">ยังไม่มีข้อมูลขนมในฐานข้อมูลกลาง</p>
-            <p class="text-xs text-cocoa/65 mt-1">กรอกฟอร์มด้านซ้ายเพื่อเพิ่มขนม หรือกด "เติมขนมตัวอย่าง"</p>
-          </div>
-        `;
-        return;
-      }
-
-      const fallbackImg = "https://placehold.co/200x200/FFE4EC/5C3D2E?text=Sweet";
-      listEl.innerHTML = sweetsData
-        .map((item) => {
-          const imgSrc = item.image && item.image.trim() ? item.image.trim() : fallbackImg;
-          const cats = getItemCategories(item);
-          const catTags = (cats.length > 0 ? cats : ["ไม่มีหมวดหมู่"])
-            .map(
-              (c) => `
-                <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white text-berryDark border border-pink-200">
-                  ${escapeHtml(c)}
-                </span>
-              `
-            )
-            .join("");
-
-          return `
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-cream/80 hover:bg-pink-50/70 border border-pink-100 transition">
-              <div class="flex items-center gap-3 min-w-0">
-                <img
-                  src="${escapeHtml(imgSrc)}"
-                  alt="${escapeHtml(item.name)}"
-                  class="w-16 h-16 rounded-2xl object-cover shrink-0 border border-pink-200 bg-white"
-                  onerror="this.src='${fallbackImg}'"
-                />
-                <div class="min-w-0">
-                  <div class="flex flex-wrap gap-1 mb-1">
-                    ${catTags}
-                  </div>
-                  <h4 class="text-sm sm:text-base font-bold text-cocoa truncate">${escapeHtml(item.name)}</h4>
-                  <p class="text-xs font-bold text-cocoa mt-0.5">
-                    <span class="text-cocoa/70 font-medium">ราคา</span>
-                    <span class="text-berryDark text-sm mx-0.5">${formatPriceNumber(item.price)}</span>
-                    <span class="text-caramel font-extrabold">BAHT</span>
-                  </p>
-                </div>
-              </div>
-
-              <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
-                <button
-                  type="button"
-                  data-edit-id="${escapeHtml(item.id)}"
-                  class="btn-edit-sweet px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 text-cocoa border border-pink-200 text-xs font-semibold transition"
-                >
-                  ✏️ แก้ไข
-                </button>
-                <button
-                  type="button"
-                  data-delete-id="${escapeHtml(item.id)}"
-                  data-delete-name="${escapeHtml(item.name)}"
-                  class="btn-delete-sweet px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-semibold transition"
-                >
-                  🗑️ ลบ
-                </button>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
-
-      listEl.querySelectorAll(".btn-edit-sweet").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-edit-id");
-          const target = sweetsData.find((s) => s.id === id);
-          if (target) populateFormForEdit(target);
-        });
-      });
-
-      listEl.querySelectorAll(".btn-delete-sweet").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          pendingDeleteId = btn.getAttribute("data-delete-id");
-          const name = btn.getAttribute("data-delete-name");
-          document.getElementById("delete-item-label").textContent = `รายการ: "${name}"`;
-          const modal = document.getElementById("delete-modal");
-          modal.classList.remove("hidden");
-          modal.classList.add("flex");
-        });
-      });
-    }
-
-    function renderAll() {
-      renderCategoryTabs();
-      renderAdminCategorySelector();
-      renderShopGrid();
-      renderAdminList();
-    }
-
-    // -------------------- การจัดการฟอร์มแอดมิน --------------------
+// ... existing code ... -->
     function setPreviewImage(src) {
       const preview = document.getElementById("sweet-image-preview");
       const clearBtn = document.getElementById("btn-clear-image");
-      const placeholder = "https://placehold.co/600x400/FFE4EC/5C3D2E?text=Sweet+Preview";
+      const placeholder = "https://placehold.co/600x400/FFD6E7/6E354B?text=Pink+Cake+Preview";
 
       if (src && src.trim()) {
-        currentImageBase64OrUrl = src.trim();
-        preview.src = currentImageBase64OrUrl;
-        clearBtn.classList.remove("hidden");
-      } else {
-        currentImageBase64OrUrl = "";
-        preview.src = placeholder;
-        clearBtn.classList.add("hidden");
-      }
-    }
-
+// ... existing code ... -->
     function resetAdminForm() {
       document.getElementById("editing-id").value = "";
       document.getElementById("sweet-form").reset();
       formSelectedCategories = [];
       renderAdminCategorySelector();
-      document.getElementById("form-heading").innerHTML = `<span>🍰</span><span>เพิ่มขนมใหม่ลงฐานข้อมูลกลาง</span>`;
-      document.getElementById("submit-btn-text").textContent = "บันทึกขนมลงฐานข้อมูลกลาง";
+      document.getElementById("form-heading").innerHTML = `<span>🎂</span><span>เพิ่มเค้กใหม่ลง Firebase</span>`;
+      document.getElementById("submit-btn-text").textContent = "บันทึกลงฐานข้อมูล Firebase";
       document.getElementById("btn-cancel-edit").classList.add("hidden");
       setPreviewImage("");
     }
-
-    function populateFormForEdit(item) {
-      document.getElementById("editing-id").value = item.id;
-      document.getElementById("sweet-name").value = item.name || "";
-      formSelectedCategories = [...getItemCategories(item)];
-      renderAdminCategorySelector();
-      document.getElementById("sweet-price").value = item.price ?? "";
-      document.getElementById("sweet-desc").value = item.description || "";
 // ... existing code ... -->
-      document.getElementById("btn-reset-form").addEventListener("click", resetAdminForm);
-      document.getElementById("btn-cancel-edit").addEventListener("click", resetAdminForm);
-      document.getElementById("btn-add-category").addEventListener("click", addCategoryFromInput);
-      document.getElementById("sweet-category-input").addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          addCategoryFromInput();
-        }
-      });
-
-      // ช่องค้นหาหน้าร้าน
-      document.getElementById("search-input").addEventListener("input", (e) => {
-        searchQuery = e.target.value;
-        renderShopGrid();
-      });
-// ... existing code ... -->
-      // ส่งฟอร์มบันทึกขนม
-      document.getElementById("sweet-form").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        // หากแอดมินพิมพ์ชื่อหมวดหมู่ค้างไว้ในช่อง ให้เพิ่มเข้าไปให้อัตโนมัติก่อนบันทึก
-        addCategoryFromInput();
-
-        const editingId = document.getElementById("editing-id").value.trim();
-        const name = document.getElementById("sweet-name").value.trim();
-        const categories = [...formSelectedCategories];
-        const priceVal = parseFloat(document.getElementById("sweet-price").value);
-        const description = document.getElementById("sweet-desc").value.trim();
-        const urlInput = document.getElementById("sweet-image-url").value.trim();
-
-        const finalImage =
-          currentImageBase64OrUrl ||
-          urlInput ||
-          `https://placehold.co/600x400/FFE4EC/5C3D2E?text=${encodeURIComponent(name || "Sweet")}`;
-
-        if (!name || categories.length === 0 || Number.isNaN(priceVal) || priceVal < 0) {
-          showToast("กรุณากรอกชื่อขนม เลือกอย่างน้อย 1 หมวดหมู่ และใส่ราคาให้ครบถ้วนนะคะ", "error");
-          return;
-        }
-
-        const submitBtn = document.getElementById("btn-submit-sweet");
-        submitBtn.disabled = true;
-
-        try {
-          await saveSweetItem(
-            {
-              name,
-              categories,
-              category: categories[0],
-              price: priceVal,
-              description,
-              image: finalImage
-            },
-            editingId
-          );
-          resetAdminForm();
-        } catch (err) {
-          console.error(err);
-          showToast("เกิดข้อผิดพลาดในการบันทึกข้อมูล", "error");
-        } finally {
-          submitBtn.disabled = false;
-        }
-      });
+        shopSection.classList.add("hidden");
+        adminSection.classList.remove("hidden");
+        btnAdmin.className =
+          "px-3.5 py-2 rounded-full text-xs font-bold transition flex items-center gap-1 bg-berry text-white shadow-soft hover:bg-berryDark active:scale-95";
+        btnShop.className =
+          "px-3.5 py-2 rounded-full text-xs font-bold transition flex items-center gap-1 bg-white text-berryDark border-2 border-pink-200 hover:bg-pink-100 active:scale-95";
+      } else {
+        adminSection.classList.add("hidden");
+        shopSection.classList.remove("hidden");
+        btnShop.className =
+          "px-3.5 py-2 rounded-full text-xs font-bold transition flex items-center gap-1 bg-berry text-white shadow-soft hover:bg-berryDark active:scale-95";
+        btnAdmin.className =
+          "px-3.5 py-2 rounded-full text-xs font-bold transition flex items-center gap-1 bg-white text-berryDark border-2 border-pink-200 hover:bg-pink-100 active:scale-95";
+      }
+    }
 // ... existing code ... -->
