@@ -313,18 +313,38 @@
               />
             </div>
 
-            <!-- ส่วนใส่รูป PNG แทนอิโมจิตกแต่ง (รองรับอัปโหลดไฟล์ PNG หรือวางลิงก์ PNG) -->
-            <div class="p-3 rounded-2xl bg-pink-50/90 border border-pink-200 space-y-2">
+            <!-- โซนใส่รูป PNG แทนอิโมจิ 4 อัน ภายในหน้าต่างระบบแอดมิน -->
+            <div class="p-3.5 rounded-2xl bg-pink-50/95 border-2 border-pink-200 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
-                <label for="sweet-deco-png-file" class="block text-xs font-semibold text-cocoa">
-                  รูป PNG แทนอิโมจิ 4 อัน
+                <label for="sweet-deco-png-file" class="block text-xs font-bold text-berryDark flex items-center gap-1">
+                  <span>🎀</span>
+                  <span>ตั้งค่ารูป PNG แทนอิโมจิ 4 อัน (หน้าแอดมิน)</span>
                 </label>
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-berryDark border border-pink-200">
                   PNG 4 จุด
                 </span>
               </div>
 
-              <div class="flex items-center gap-2.5">
+              <div class="grid grid-cols-4 gap-1.5 bg-white/90 p-2 rounded-2xl border border-pink-200 place-items-center" id="admin-four-png-preview">
+                <div class="w-9 h-9 rounded-xl bg-pink-50 border border-pink-100 flex items-center justify-center overflow-hidden">
+                  <img class="admin-png-slot hidden w-7 h-7 object-contain" alt="PNG 1" />
+                  <span class="admin-emoji-slot text-base">🍓</span>
+                </div>
+                <div class="w-9 h-9 rounded-xl bg-pink-50 border border-pink-100 flex items-center justify-center overflow-hidden">
+                  <img class="admin-png-slot hidden w-7 h-7 object-contain" alt="PNG 2" />
+                  <span class="admin-emoji-slot text-base">🍰</span>
+                </div>
+                <div class="w-9 h-9 rounded-xl bg-pink-50 border border-pink-100 flex items-center justify-center overflow-hidden">
+                  <img class="admin-png-slot hidden w-7 h-7 object-contain" alt="PNG 3" />
+                  <span class="admin-emoji-slot text-base">🍩</span>
+                </div>
+                <div class="w-9 h-9 rounded-xl bg-pink-50 border border-pink-100 flex items-center justify-center overflow-hidden">
+                  <img class="admin-png-slot hidden w-7 h-7 object-contain" alt="PNG 4" />
+                  <span class="admin-emoji-slot text-base">🧁</span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
                 <label
                   for="sweet-deco-png-file"
                   class="px-3 py-1.5 rounded-xl bg-white hover:bg-pink-100 text-berryDark border border-pink-200 text-[11px] font-bold cursor-pointer transition shrink-0"
@@ -340,20 +360,11 @@
                   class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-white border border-pink-200 text-xs text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40"
                 />
 
-                <div class="w-9 h-9 rounded-xl bg-white border border-pink-200 flex items-center justify-center shrink-0 overflow-hidden">
-                  <img
-                    id="sweet-deco-png-preview"
-                    alt="ตัวอย่าง PNG แต่ง"
-                    class="hidden w-7 h-7 object-contain"
-                  />
-                  <span id="sweet-deco-png-fallback-emoji" class="text-base">🍓</span>
-                </div>
-
                 <button
                   id="btn-clear-deco-png"
                   type="button"
                   title="ล้างรูป PNG แต่ง"
-                  class="hidden px-2 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold transition shrink-0"
+                  class="hidden px-2.5 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold transition shrink-0"
                 >
                   ✕
                 </button>
@@ -688,9 +699,6 @@
     }
 
     function renderDecoIcon(pngSrc, fallbackEmoji, extraClass = "") {
-      if (pngSrc && String(pngSrc).trim()) {
-        return `<img src="${escapeHtml(String(pngSrc).trim())}" alt="ตกแต่ง" class="w-4 h-4 sm:w-5 sm:h-5 object-contain inline-block shrink-0 ${extraClass}" onerror="this.style.display='none'" />`;
-      }
       return `<span class="${extraClass}">${fallbackEmoji}</span>`;
     }
 
@@ -716,20 +724,28 @@
     }
 
     function setDecoPngPreview(src) {
-      const img = document.getElementById("sweet-deco-png-preview");
-      const fallbackEmoji = document.getElementById("sweet-deco-png-fallback-emoji");
       const clearBtn = document.getElementById("btn-clear-deco-png");
+      const pngSlots = document.querySelectorAll("#admin-four-png-preview .admin-png-slot");
+      const emojiSlots = document.querySelectorAll("#admin-four-png-preview .admin-emoji-slot");
+
       if (src && String(src).trim()) {
         currentDecoPng = String(src).trim();
-        img.src = currentDecoPng;
-        img.classList.remove("hidden");
-        fallbackEmoji.classList.add("hidden");
+        pngSlots.forEach((img) => {
+          img.src = currentDecoPng;
+          img.classList.remove("hidden");
+          img.onerror = () => {
+            img.classList.add("hidden");
+          };
+        });
+        emojiSlots.forEach((sp) => sp.classList.add("hidden"));
         clearBtn.classList.remove("hidden");
       } else {
         currentDecoPng = "";
-        img.src = "";
-        img.classList.add("hidden");
-        fallbackEmoji.classList.remove("hidden");
+        pngSlots.forEach((img) => {
+          img.src = "";
+          img.classList.add("hidden");
+        });
+        emojiSlots.forEach((sp) => sp.classList.remove("hidden"));
         clearBtn.classList.add("hidden");
       }
       updateBannerDeco();
@@ -737,8 +753,6 @@
 
     function setCloudStatus(connected, label) {
       // ซ่อนข้อความสถานะการเชื่อมต่อเพื่อความสวยงามของธีมร้าน
-    }
-      text.textContent = label;
     }
 
     function getPublicSweetsCollection() {
@@ -807,7 +821,7 @@
       }
 
       tabsEl.innerHTML = categories
-        .map((cat) => {
+        .map((cat, idx) => {
           const active = cat === selectedCategory;
           const countInCat =
             cat === "ทั้งหมด"
@@ -820,7 +834,7 @@
           return `
             <button
               type="button"
-              data-category="${escapeHtml(cat)}"
+              data-cat-index="${idx}"
               class="cat-tab shrink-0 px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition cursor-pointer ${
                 active
                   ? "bg-berry text-white shadow-soft"
@@ -834,10 +848,10 @@
         .join("");
 
       tabsEl.querySelectorAll(".cat-tab").forEach((btn) => {
-        btn.addEventListener("click", (e) => {
-          e.preventDefault();
-          const chosenCat = btn.getAttribute("data-category");
-          if (!chosenCat) return;
+        btn.addEventListener("click", () => {
+          const idxAttr = btn.getAttribute("data-cat-index");
+          const idx = Number(idxAttr);
+          const chosenCat = !Number.isNaN(idx) && categories[idx] ? categories[idx] : "ทั้งหมด";
           selectedCategory = chosenCat;
           renderCategoryTabs();
           renderProductGrid();
@@ -908,7 +922,7 @@
             <article class="group bg-white rounded-[28px] overflow-hidden border-2 border-pink-200/90 shadow-card hover:shadow-soft hover:-translate-y-0.5 transition duration-300 flex flex-col relative">
               <!-- โบว์และสติกเกอร์ตกแต่งมุมการ์ด -->
               <span class="absolute top-2.5 right-2.5 z-10 text-sm bg-white/95 w-7 h-7 rounded-full flex items-center justify-center shadow-xs border border-pink-200 pointer-events-none select-none overflow-hidden">
-                ${renderDecoIcon(item.decoPng, "🍰")}
+                🍰
               </span>
 
               <div class="p-2.5 pb-1">
