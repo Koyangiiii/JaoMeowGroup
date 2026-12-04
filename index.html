@@ -996,6 +996,15 @@
       return rawStr;
     }
 
+    // ตรวจสอบว่าค่าช่องราคาเป็นตัวเลขจริงหรือไม่ (ถ้าเป็นข้อความให้ซ่อนคำว่า "ราคา" และหน่วย "BAHT")
+    function isNumericPrice(price) {
+      if (price === null || price === undefined) return false;
+      const rawStr = String(price).trim();
+      if (!rawStr) return false;
+      const num = Number(rawStr);
+      return !Number.isNaN(num) && /^-?\d+(\.\d+)?$/.test(rawStr);
+    }
+
     function getItemCategories(item) {
       if (Array.isArray(item.categories) && item.categories.length > 0) {
         return item.categories.map((c) => String(c).trim()).filter(Boolean);
@@ -1280,15 +1289,25 @@
                     <span class="truncate">${escapeHtml(item.name)}</span>
                   </h3>
 
-                  <div class="flex items-center justify-between gap-1 sm:gap-1.5 bg-pink-50/90 px-2 sm:px-2.5 py-1.5 rounded-2xl border border-pink-200/80">
-                    <span class="text-[11px] sm:text-xs font-bold text-berryDark shrink-0">
-                      ${escapeHtml(siteTexts.priceLabel || "ราคา")}
-                    </span>
-                    <div class="flex items-center gap-1 bg-white px-2 sm:px-2.5 py-0.5 rounded-xl border border-pink-200 shadow-2xs min-w-0">
-                      <span class="text-xs sm:text-sm font-extrabold text-berryDark truncate">${escapeHtml(formatPriceNumber(item.price))}</span>
-                      <span class="text-[10px] font-extrabold tracking-wider text-berry shrink-0">${escapeHtml(siteTexts.currencyLabel || "BAHT")}</span>
-                    </div>
-                  </div>
+                  ${
+                    isNumericPrice(item.price)
+                      ? `
+                        <div class="flex items-center justify-between gap-1 sm:gap-1.5 bg-pink-50/90 px-2 sm:px-2.5 py-1.5 rounded-2xl border border-pink-200/80">
+                          <span class="text-[11px] sm:text-xs font-bold text-berryDark shrink-0">
+                            ${escapeHtml(siteTexts.priceLabel || "ราคา")}
+                          </span>
+                          <div class="flex items-center gap-1 bg-white px-2 sm:px-2.5 py-0.5 rounded-xl border border-pink-200 shadow-2xs min-w-0">
+                            <span class="text-xs sm:text-sm font-extrabold text-berryDark truncate">${escapeHtml(formatPriceNumber(item.price))}</span>
+                            <span class="text-[10px] font-extrabold tracking-wider text-berry shrink-0">${escapeHtml(siteTexts.currencyLabel || "BAHT")}</span>
+                          </div>
+                        </div>
+                      `
+                      : `
+                        <div class="flex items-center justify-center bg-pink-50/90 px-2.5 py-1.5 rounded-2xl border border-pink-200/80 min-w-0">
+                          <span class="text-xs sm:text-sm font-extrabold text-berryDark truncate">${escapeHtml(formatPriceNumber(item.price))}</span>
+                        </div>
+                      `
+                  }
                 </div>
 
                 ${
@@ -1476,8 +1495,12 @@
                   ${catBadges}
                 </div>
                 <h4 class="text-sm font-bold text-cocoa truncate">${escapeHtml(item.name)}</h4>
-                <p class="text-xs text-cocoa/80 mt-0.5">
-                  ราคา <span class="font-bold text-berryDark">${formatPriceNumber(item.price)}</span> <span class="font-bold text-berry">BAHT</span>
+                <p class="text-xs text-cocoa/80 mt-0.5 truncate">
+                  ${
+                    isNumericPrice(item.price)
+                      ? `ราคา <span class="font-bold text-berryDark">${formatPriceNumber(item.price)}</span> <span class="font-bold text-berry">${escapeHtml(siteTexts.currencyLabel || "BAHT")}</span>`
+                      : `<span class="font-bold text-berryDark">${escapeHtml(formatPriceNumber(item.price))}</span>`
+                  }
                   ${item.sampleUrl ? `<span class="ml-1.5 text-[11px] text-berryDark underline">• มีลิงก์ตัวอย่างกลุ่ม</span>` : ""}
                 </p>
               </div>
@@ -1697,7 +1720,9 @@
       const target = sweetsData.find((s) => s.id === id);
       if (!target) return;
       pendingDeleteId = id;
-      document.getElementById("delete-item-label").textContent = `"${target.name}" (ราคา ${formatPriceNumber(target.price)} BAHT)`;
+      document.getElementById("delete-item-label").textContent = isNumericPrice(target.price)
+        ? `"${target.name}" (ราคา ${formatPriceNumber(target.price)} ${siteTexts.currencyLabel || "BAHT"})`
+        : `"${target.name}" (${formatPriceNumber(target.price)})`;
       const modal = document.getElementById("delete-modal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
