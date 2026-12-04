@@ -107,10 +107,10 @@
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
-            <h1 class="text-base sm:text-xl font-bold text-cocoa tracking-tight truncate">JaoMeow</h1>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-200/80 text-berryDark border border-pink-300 shrink-0">✿ SWEET</span>
+            <h1 id="site-brand-title" class="text-base sm:text-xl font-bold text-cocoa tracking-tight truncate">JaoMeow</h1>
+            <span id="site-brand-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-200/80 text-berryDark border border-pink-300 shrink-0">✿ SWEET</span>
           </div>
-          <p class="text-[11px] sm:text-xs text-cocoa/75 truncate">
+          <p id="site-brand-subtitle" class="text-[11px] sm:text-xs text-cocoa/75 truncate">
             คลังรูปปกกลุ่ม &amp; ราคาแต่ละกลุ่ม ธีมขนมหวาน ♡
           </p>
         </div>
@@ -124,7 +124,7 @@
           class="px-3.5 py-2 rounded-full text-xs font-bold transition flex items-center gap-1 bg-berry text-white shadow-soft hover:bg-berryDark active:scale-95"
         >
           <span>🍓</span>
-          <span>หน้ารวมกลุ่ม</span>
+          <span id="site-nav-shop-text">หน้ารวมกลุ่ม</span>
         </button>
 
         <button
@@ -133,7 +133,7 @@
           class="px-3.5 py-2 rounded-full text-xs font-bold transition flex items-center gap-1 bg-white text-berryDark border-2 border-pink-200 hover:bg-pink-100 active:scale-95"
         >
           <span>🐱</span>
-          <span>แอดมิน</span>
+          <span id="site-nav-admin-text">แอดมิน</span>
         </button>
       </div>
     </div>
@@ -150,14 +150,14 @@
         <span class="absolute top-1.5 right-24 text-sm opacity-70 select-none">🩷</span>
 
         <div class="space-y-1 sm:space-y-1.5 relative z-10 min-w-0">
-          <span class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-0.5 rounded-full bg-white text-berryDark text-[10px] sm:text-xs font-bold shadow-xs border border-pink-200">
+          <span id="site-banner-tag" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-0.5 rounded-full bg-white text-berryDark text-[10px] sm:text-xs font-bold shadow-xs border border-pink-200">
             🎀 ตัวอย่างกลุ่ม • GROUP COVER SHOWCASE
           </span>
-          <h2 class="text-base sm:text-xl md:text-2xl font-bold text-cocoa leading-snug">
-            รวมรูปปกกลุ่ม &amp; ราคาแต่ละกลุ่ม <span class="text-berry underline decoration-wavy decoration-pink-400">ธีมขนมหวาน</span> ♡
+          <h2 id="site-banner-heading" class="text-base sm:text-xl md:text-2xl font-bold text-cocoa leading-snug">
+            รวมรูปปกกลุ่ม &amp; ราคาแต่ละกลุ่ม ธีมขนมหวาน ♡
           </h2>
-          <p class="text-[11px] sm:text-xs md:text-sm text-cocoa/80">
-            ดูรูปปก ราคา <span class="font-bold text-berryDark bg-white/90 px-1.5 py-0.5 rounded-lg">BAHT</span> และลิงก์ตัวอย่างของแต่ละกลุ่มได้บนการ์ดเลยค่ะ
+          <p id="site-banner-desc" class="text-[11px] sm:text-xs md:text-sm text-cocoa/80">
+            ดูรูปปก ราคา BAHT และลิงก์ตัวอย่างของแต่ละกลุ่มได้บนการ์ดเลยค่ะ
           </p>
         </div>
 
@@ -170,7 +170,7 @@
       </div>
 
       <!-- แถบค้นหาและตัวกรองหมวดหมู่ -->
-      <div class="space-y-2.5">
+      <div class="space-y-2.5 relative z-20">
         <div class="relative w-full">
           <input
             id="search-input"
@@ -178,11 +178,11 @@
             placeholder="ค้นหาชื่อกลุ่มหรือหมวดหมู่..."
             class="w-full pl-10 pr-4 py-2.5 rounded-full bg-white border-2 border-pink-200 text-xs sm:text-sm text-cocoa placeholder:text-cocoa/45 focus:outline-none focus:border-berry transition shadow-xs"
           />
-          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm">🍓</span>
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm pointer-events-none">🍓</span>
         </div>
 
         <!-- แถบหมวดหมู่ที่สร้างอัตโนมัติ (มีแท็บทั้งหมดแสดงทุกรูปที่แอดมินใส่) -->
-        <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+        <div id="category-tabs" class="relative z-20 flex items-center gap-2 overflow-x-auto no-scrollbar py-1"></div>
       </div>
 
       <!-- กริดแสดงรูปปกกลุ่ม ราคา และลิงก์ตัวอย่างแต่ละกลุ่ม แบ่งเป็น 2 ฝั่ง -->
@@ -203,9 +203,9 @@
           <div class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-pink-100 text-berryDark mb-1">
             <span>🎀 ADMIN</span>
             <span>•</span>
-            <span>Firebase Cloud</span>
+            <span>จัดการเว็บทั้งหมดเองได้</span>
           </div>
-          <h2 class="text-base sm:text-xl font-bold text-cocoa truncate">จัดการรูปปกกลุ่ม &amp; ราคาแต่ละกลุ่ม</h2>
+          <h2 class="text-base sm:text-xl font-bold text-cocoa truncate">จัดการรูปปกกลุ่ม &amp; ปรับแต่งข้อความหน้าเว็บ</h2>
         </div>
 
         <button
@@ -215,6 +215,92 @@
         >
           ➕ กลุ่มใหม่
         </button>
+      </div>
+
+      <!-- กล่องให้แอดมินพิมพ์แก้ไขข้อความทั้งหมดบนหน้าเว็บได้เองทันที -->
+      <div class="bg-white rounded-3xl p-4 sm:p-6 border-2 border-pink-200 shadow-card space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-pink-100 pb-2.5">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-cocoa flex items-center gap-1.5">
+              <span>🎨</span>
+              <span>ตั้งค่าข้อความ &amp; ชื่อหน้าเว็บ (พิมพ์เปลี่ยนเองได้ทั้งหมด)</span>
+            </h3>
+            <p class="text-[11px] text-cocoa/65">แก้ไขชื่อเว็บ ชื่อแท็บ แบนเนอร์ คำว่าราคา สกุลเงิน ปุ่มตัวอย่าง หรือข้อความส่วนท้ายแล้วกดบันทึกได้เลยค่ะ</p>
+          </div>
+          <button
+            id="btn-reset-site-texts"
+            type="button"
+            class="px-3 py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-berryDark border border-pink-200 text-[11px] font-semibold transition"
+          >
+            ↺ คืนค่าข้อความเริ่มต้น
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div>
+            <label for="cfg-page-title" class="block text-[11px] font-semibold text-cocoa mb-1">ชื่อแท็บเบราว์เซอร์</label>
+            <input id="cfg-page-title" type="text" class="w-full px-3 py-2 rounded-xl bg-cream border border-pink-200 text-xs text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40" />
+          </div>
+          <div>
+            <label for="cfg-brand-title" class="block text-[11px] font-semibold text-cocoa mb-1">ชื่อแบรนด์ (มุมซ้ายบน)</label>
+            <input id="cfg-brand-title" type="text" class="w-full px-3 py-2 rounded-xl bg-cream border border-pink-200 text-xs text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40" />
+          </div>
+          <div>
+            <label for="cfg-brand-badge" class="block text-[11px] font-semibold text-cocoa mb-1">ป้ายเล็กข้างชื่อแบรนด์</label>
+            <input id="cfg-brand-badge" type="text" class="w-full px-3 py-2 rounded-xl bg-cream border border-pink-200 text-xs text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3">
+            <label for="cfg-brand-subtitle" class="block text-[11px] font-semibold text-cocoa mb-1">คำโปรยใต้ชื่อแบรนด์</label>
+            <input id="cfg-brand-subtitle" type="text" class="w-full px-3 py-2 rounded-xl bg-cream border border-pink-200 text-xs text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40" />
+          </div>
+          <div>
+            <label for="cfg-banner-tag" class="block text-[11px] font-semibold text-cocoa mb-1">ป้ายบนแบนเนอร์</label>
+            <input id="cfg-banner-tag" type="text" class="w-full px-3 py-2 rounded-xl bg-cream border border-pink-200 text-xs text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="cfg-banner-heading" class="block text-[11px] font-semibold text-cocoa mb-1">หัวข้อใหญ่บนแบนเนอร์</label>
+            <input id="cfg-banner-heading" type="text" class="w-full px-3 py-2 rounded-xl bg-cream border border-pink-200 text-xs text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3">
+            <label for="cfg-banner-desc" class="block text-[11px] font-semibold text-cocoa mb-1">คำอธิบายบนแบนเนอร์</label>
+            <input id="cfg-banner-desc" type="text" class="w-full px-3 py-2 rounded-xl bg-cream border border-pink-200 text-xs text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40" />
+          </div>
+          <div>
+            <label for="cfg-search-placeholder" class="block text-[11px] font-semibold text-cocoa mb-1">ข้อความในช่องค้นหา</label>
+            <input id="cfg-search-placeholder" type="text" class="w-full px-3 py-2 rounded-xl bg-cream border border-pink-200 text-xs text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40" />
+          </div>
+          <div>
+            <label for="cfg-price-label" class="block text-[11px] font-semibold text-cocoa mb-1">คำนำหน้าราคาบนการ์ด</label>
+            <input id="cfg-price-label" type="text" class="w-full px-3 py-2 rounded-xl bg-cream border border-pink-200 text-xs text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40" />
+          </div>
+          <div>
+            <label for="cfg-currency-label" class="block text-[11px] font-semibold text-cocoa mb-1">หน่วยเงินบนการ์ด (เช่น BAHT)</label>
+            <input id="cfg-currency-label" type="text" class="w-full px-3 py-2 rounded-xl bg-cream border border-pink-200 text-xs text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40" />
+          </div>
+          <div>
+            <label for="cfg-sample-btn-text" class="block text-[11px] font-semibold text-cocoa mb-1">ข้อความปุ่มตัวอย่างบนการ์ด</label>
+            <input id="cfg-sample-btn-text" type="text" class="w-full px-3 py-2 rounded-xl bg-cream border border-pink-200 text-xs text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40" />
+          </div>
+          <div>
+            <label for="cfg-all-tab-text" class="block text-[11px] font-semibold text-cocoa mb-1">ชื่อแท็บหมวดรวมทั้งหมด</label>
+            <input id="cfg-all-tab-text" type="text" class="w-full px-3 py-2 rounded-xl bg-cream border border-pink-200 text-xs text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40" />
+          </div>
+          <div>
+            <label for="cfg-footer-text" class="block text-[11px] font-semibold text-cocoa mb-1">ข้อความส่วนท้ายเว็บ (Footer)</label>
+            <input id="cfg-footer-text" type="text" class="w-full px-3 py-2 rounded-xl bg-cream border border-pink-200 text-xs text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40" />
+          </div>
+        </div>
+
+        <div class="pt-1 flex justify-end">
+          <button
+            id="btn-save-site-texts"
+            type="button"
+            class="w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-berry hover:bg-berryDark text-white text-xs sm:text-sm font-bold shadow-soft transition active:scale-95 flex items-center justify-center gap-1.5"
+          >
+            <span>💾</span>
+            <span>บันทึกข้อความหน้าเว็บทั้งหมด</span>
+          </button>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
@@ -468,7 +554,7 @@
 
   <!-- ส่วนท้าย -->
   <footer class="bg-pink-50/90 border-t-2 border-pink-200 py-5 px-4 text-center text-xs text-cocoa/75 mt-8">
-    <p>🧁 JaoMeowGroup — คลังรูปปกกลุ่ม &amp; ราคาแต่ละกลุ่ม ธีมขนมชมพูแบบเรียลไทม์ ♡</p>
+    <p id="site-footer-text">🧁 JaoMeowGroup — คลังรูปปกกลุ่ม &amp; ราคาแต่ละกลุ่ม ธีมขนมชมพูแบบเรียลไทม์ ♡</p>
   </footer>
 
   <!-- โมดอลยืนยันการลบรายการ -->
@@ -559,87 +645,160 @@
       getFirestore,
       collection,
       doc,
+      setDoc,
       addDoc,
       updateDoc,
       deleteDoc,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const appId = typeof __app_id !== "undefined" ? __app_id : "jaomeowgroup";
+    const appId = typeof __app_id !== "undefined" ? __app_id : "sweet-bakery-shop-01";
     const firebaseConfig = typeof __firebase_config !== "undefined"
       ? JSON.parse(__firebase_config)
       : {
-          apiKey: "AIzaSyBOU68Cy1RjXap7gn9BURhw7Q7788FhLmU",
-          authDomain: "jaomeowgroup.firebaseapp.com",
-          projectId: "jaomeowgroup",
-          storageBucket: "jaomeowgroup.firebasestorage.app",
-          messagingSenderId: "337156776074",
-          appId: "1:337156776074:web:4059b942cb9e414d6ccd73"
+          apiKey: "demo-key",
+          authDomain: "demo.firebaseapp.com",
+          projectId: "demo-project"
         };
+
+    const SAMPLE_SWEETS = [
+      {
+        id: "sample-1",
+        name: "กลุ่มสตรอว์เบอร์รีครีมสด VIP",
+        categories: ["ธีมสตรอว์เบอร์รี", "กลุ่มแนะนำ"],
+        category: "ธีมสตรอว์เบอร์รี",
+        price: 129,
+        sampleUrl: "https://example.com/sample-strawberry",
+        image: "https://placehold.co/600x600/FFD6E7/6E354B?text=Strawberry+Group"
+      },
+      {
+        id: "sample-2",
+        name: "กลุ่มมาการองพาสเทล",
+        categories: ["ธีมมาการอง"],
+        category: "ธีมมาการอง",
+        price: 89,
+        sampleUrl: "https://example.com/sample-macaron",
+        image: "https://placehold.co/600x600/FFE3EE/6E354B?text=Macaron+Group"
+      },
+      {
+        id: "sample-3",
+        name: "กลุ่มคัพเค้กริบบิ้นชมพู",
+        categories: ["ธีมคัพเค้ก", "กลุ่มแนะนำ"],
+        category: "ธีมคัพเค้ก",
+        price: 159,
+        sampleUrl: "",
+        image: "https://placehold.co/600x600/FFCCE1/6E354B?text=Cupcake+Group"
+      }
+    ];
 
     let db = null;
     let auth = null;
     let currentUser = null;
     let isCloudReady = false;
-
-    const SAMPLE_SWEETS = [
-      {
-        id: "sample-1",
-        name: "กลุ่มสตรอว์เบอร์รีหวานละมุน",
-        categories: ["ธีมสตรอว์เบอร์รี", "กลุ่มแนะนำ"],
-        category: "ธีมสตรอว์เบอร์รี",
-        price: 125,
-        sampleUrl: "https://example.com/group-sample-strawberry",
-        image: "https://placehold.co/600x400/FFD6E7/6E354B?text=Strawberry+Group+Cover",
-        createdAt: Date.now() - 40000
-      },
-      {
-        id: "sample-2",
-        name: "กลุ่มมาการองพาสเทล",
-        categories: ["ธีมมาการอง", "กลุ่ม VIP"],
-        category: "ธีมมาการอง",
-        price: 145,
-        sampleUrl: "https://example.com/group-sample-macaron",
-        image: "https://placehold.co/600x400/FFC2DC/6E354B?text=Macaron+Group+Cover",
-        createdAt: Date.now() - 30000
-      },
-      {
-        id: "sample-3",
-        name: "กลุ่มคัพเค้กโบว์ชมพู",
-        categories: ["ธีมคัพเค้ก", "กลุ่มพิเศษ"],
-        category: "ธีมคัพเค้ก",
-        price: 75,
-        sampleUrl: "https://example.com/group-sample-cupcake",
-        image: "https://placehold.co/600x400/FFE3EE/6E354B?text=Cupcake+Group+Cover",
-        createdAt: Date.now() - 20000
-      },
-      {
-        id: "sample-4",
-        name: "กลุ่มโดนัทกลิตเตอร์ชมพู",
-        categories: ["ธีมโดนัท", "กลุ่มแนะนำ"],
-        category: "ธีมโดนัท",
-        price: 95,
-        sampleUrl: "https://example.com/group-sample-donut",
-        image: "https://placehold.co/600x400/F9D5E5/6E354B?text=Donut+Group+Cover",
-        createdAt: Date.now() - 10000
-      }
-    ];
-
+    let adminUnlocked = false;
     let sweetsData = [...SAMPLE_SWEETS];
     let selectedCategory = "ทั้งหมด";
     let searchQuery = "";
-    let currentImageBase64OrUrl = "";
-    let imageExplicitlyCleared = false;
-    let pendingDeleteId = null;
-    let adminUnlocked = false;
     let formSelectedCategories = [];
     let customCreatedCategories = [];
     let removedDefaultCategories = [];
+    let currentImageBase64OrUrl = "";
+    let imageExplicitlyCleared = false;
     let currentDecoPng = "";
+    let pendingDeleteId = null;
+
     let savedDecoPng = "";
     let decoPngExplicitlyCleared = false;
     const MEMORY_STORAGE_KEY = "__sweet_group_cover_memory_v1__";
     const DECO_PNG_STORAGE_KEY = "__sweet_group_cover_deco_png_v1__";
+    const SITE_TEXTS_STORAGE_KEY = "__sweet_group_site_texts_v1__";
+
+    const DEFAULT_SITE_TEXTS = {
+      pageTitle: "JaoMeowGroup",
+      brandTitle: "JaoMeow",
+      brandBadge: "✿ SWEET",
+      brandSubtitle: "คลังรูปปกกลุ่ม & ราคาแต่ละกลุ่ม ธีมขนมหวาน ♡",
+      bannerTag: "🎀 ตัวอย่างกลุ่ม • GROUP COVER SHOWCASE",
+      bannerHeading: "รวมรูปปกกลุ่ม & ราคาแต่ละกลุ่ม ธีมขนมหวาน ♡",
+      bannerDesc: "ดูรูปปก ราคา BAHT และลิงก์ตัวอย่างของแต่ละกลุ่มได้บนการ์ดเลยค่ะ",
+      searchPlaceholder: "ค้นหาชื่อกลุ่มหรือหมวดหมู่...",
+      priceLabel: "ราคา",
+      currencyLabel: "BAHT",
+      sampleBtnText: "ตัวอย่างกลุ่ม",
+      allTabText: "ทั้งหมด",
+      footerText: "🧁 JaoMeowGroup — คลังรูปปกกลุ่ม & ราคาแต่ละกลุ่ม ธีมขนมชมพูแบบเรียลไทม์ ♡"
+    };
+
+    let siteTexts = { ...DEFAULT_SITE_TEXTS };
+
+    function loadSavedSiteTexts() {
+      try {
+        if (window.__SWEET_SITE_TEXTS__) {
+          return { ...DEFAULT_SITE_TEXTS, ...window.__SWEET_SITE_TEXTS__ };
+        }
+        const match = (window.name || "").split("|").find((part) => part.startsWith(SITE_TEXTS_STORAGE_KEY));
+        if (match) {
+          const parsed = JSON.parse(match.slice(SITE_TEXTS_STORAGE_KEY.length));
+          return { ...DEFAULT_SITE_TEXTS, ...parsed };
+        }
+      } catch (e) {
+        console.warn("Load site texts warning:", e);
+      }
+      return { ...DEFAULT_SITE_TEXTS };
+    }
+
+    function persistSavedSiteTexts(textsObj) {
+      try {
+        siteTexts = { ...DEFAULT_SITE_TEXTS, ...textsObj };
+        window.__SWEET_SITE_TEXTS__ = siteTexts;
+        const serialized = SITE_TEXTS_STORAGE_KEY + JSON.stringify(siteTexts);
+        const otherParts = (window.name || "").split("|").filter((p) => p && !p.startsWith(SITE_TEXTS_STORAGE_KEY));
+        otherParts.push(serialized);
+        window.name = otherParts.join("|");
+      } catch (e) {
+        console.warn("Persist site texts warning:", e);
+      }
+    }
+
+    function applySiteTextsToUI() {
+      document.title = siteTexts.pageTitle || DEFAULT_SITE_TEXTS.pageTitle;
+      const setElText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      setElText("site-brand-title", siteTexts.brandTitle);
+      setElText("site-brand-badge", siteTexts.brandBadge);
+      setElText("site-brand-subtitle", siteTexts.brandSubtitle);
+      setElText("site-banner-tag", siteTexts.bannerTag);
+      setElText("site-banner-heading", siteTexts.bannerHeading);
+      setElText("site-banner-desc", siteTexts.bannerDesc);
+      setElText("site-footer-text", siteTexts.footerText);
+
+      const searchEl = document.getElementById("search-input");
+      if (searchEl) searchEl.placeholder = siteTexts.searchPlaceholder;
+
+      const mapInputs = {
+        "cfg-page-title": siteTexts.pageTitle,
+        "cfg-brand-title": siteTexts.brandTitle,
+        "cfg-brand-badge": siteTexts.brandBadge,
+        "cfg-brand-subtitle": siteTexts.brandSubtitle,
+        "cfg-banner-tag": siteTexts.bannerTag,
+        "cfg-banner-heading": siteTexts.bannerHeading,
+        "cfg-banner-desc": siteTexts.bannerDesc,
+        "cfg-search-placeholder": siteTexts.searchPlaceholder,
+        "cfg-price-label": siteTexts.priceLabel,
+        "cfg-currency-label": siteTexts.currencyLabel,
+        "cfg-sample-btn-text": siteTexts.sampleBtnText,
+        "cfg-all-tab-text": siteTexts.allTabText,
+        "cfg-footer-text": siteTexts.footerText
+      };
+      Object.entries(mapInputs).forEach(([id, val]) => {
+        const inp = document.getElementById(id);
+        if (inp) inp.value = val ?? "";
+      });
+    }
+
+    siteTexts = loadSavedSiteTexts();
 
     function loadSavedDecoPng() {
       try {
@@ -828,6 +987,10 @@
       return collection(db, "artifacts", appId, "public", "data", "sweets_catalog");
     }
 
+    function getSiteSettingsDocRef() {
+      return doc(db, "artifacts", appId, "public", "data", "site_settings", "main_config");
+    }
+
     async function initCloudDatabase() {
       try {
         const app = initializeApp(firebaseConfig);
@@ -845,6 +1008,28 @@
 
         isCloudReady = true;
         setCloudStatus(true, "เชื่อมต่อ Firebase แล้ว (เรียลไทม์)");
+
+        onSnapshot(
+          getSiteSettingsDocRef(),
+          (docSnap) => {
+            if (docSnap.exists()) {
+              const data = docSnap.data();
+              if (data.texts) {
+                persistSavedSiteTexts(data.texts);
+                applySiteTextsToUI();
+                renderCategoryTabs();
+                renderProductGrid();
+              }
+              if (typeof data.decoPng === "string") {
+                persistSavedDecoPng(data.decoPng);
+                setDecoPngPreview(data.decoPng);
+              }
+            }
+          },
+          (err) => {
+            console.warn("Site settings snapshot warning:", err);
+          }
+        );
 
         const colRef = getPublicSweetsCollection();
         onSnapshot(
@@ -906,42 +1091,35 @@
         selectedCategory = "ทั้งหมด";
       }
 
-      tabsEl.innerHTML = categories
-        .map((cat, idx) => {
-          const active = cat === selectedCategory;
-          const countInCat =
-            cat === "ทั้งหมด"
-              ? sweetsData.length
-              : sweetsData.filter((item) => getItemCategories(item).includes(cat)).length;
-          const label =
-            cat === "ทั้งหมด"
-              ? `🧁 ทั้งหมด (${countInCat})`
-              : `🍓 ${escapeHtml(cat)} (${countInCat})`;
-          return `
-            <button
-              type="button"
-              data-cat-index="${idx}"
-              class="cat-tab shrink-0 px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition cursor-pointer ${
-                active
-                  ? "bg-berry text-white shadow-soft"
-                  : "bg-white text-cocoa border border-pink-200 hover:bg-pink-100"
-              }"
-            >
-              ${label}
-            </button>
-          `;
-        })
-        .join("");
+      tabsEl.innerHTML = "";
+      categories.forEach((cat) => {
+        const active = cat === selectedCategory;
+        const countInCat =
+          cat === "ทั้งหมด"
+            ? sweetsData.length
+            : sweetsData.filter((item) => getItemCategories(item).includes(cat)).length;
 
-      tabsEl.querySelectorAll(".cat-tab").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const idxAttr = btn.getAttribute("data-cat-index");
-          const idx = Number(idxAttr);
-          const chosenCat = !Number.isNaN(idx) && categories[idx] ? categories[idx] : "ทั้งหมด";
-          selectedCategory = chosenCat;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `cat-tab shrink-0 px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition cursor-pointer select-none ${
+          active
+            ? "bg-berry text-white shadow-soft"
+            : "bg-white text-cocoa border border-pink-200 hover:bg-pink-100"
+        }`;
+        btn.textContent =
+          cat === "ทั้งหมด"
+            ? `🧁 ${siteTexts.allTabText || "ทั้งหมด"} (${countInCat})`
+            : `🍓 ${cat} (${countInCat})`;
+
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          selectedCategory = cat;
           renderCategoryTabs();
           renderProductGrid();
         });
+
+        tabsEl.appendChild(btn);
       });
     }
 
@@ -998,7 +1176,7 @@
                 class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-2xl bg-gradient-to-r from-pink-100 via-rose-100 to-pink-100 hover:from-pink-200 hover:to-rose-200 text-berryDark text-[11px] sm:text-xs font-bold border border-pink-300 shadow-2xs transition active:scale-95"
               >
                 <span>🎀</span>
-                <span>ตัวอย่างกลุ่ม</span>
+                <span>${escapeHtml(siteTexts.sampleBtnText || "ตัวอย่างกลุ่ม")}</span>
                 <span class="text-berry">↗</span>
               </a>
             `
@@ -1036,11 +1214,11 @@
 
                   <div class="flex items-center justify-between gap-1 sm:gap-1.5 bg-pink-50/90 px-2 sm:px-2.5 py-1.5 rounded-2xl border border-pink-200/80">
                     <span class="text-[11px] sm:text-xs font-bold text-berryDark shrink-0">
-                      ราคา
+                      ${escapeHtml(siteTexts.priceLabel || "ราคา")}
                     </span>
                     <div class="flex items-center gap-1 bg-white px-2 sm:px-2.5 py-0.5 rounded-xl border border-pink-200 shadow-2xs min-w-0">
                       <span class="text-xs sm:text-sm font-extrabold text-berryDark truncate">${escapeHtml(formatPriceNumber(item.price))}</span>
-                      <span class="text-[10px] font-extrabold tracking-wider text-berry shrink-0">BAHT</span>
+                      <span class="text-[10px] font-extrabold tracking-wider text-berry shrink-0">${escapeHtml(siteTexts.currencyLabel || "BAHT")}</span>
                     </div>
                   </div>
                 </div>
@@ -1720,6 +1898,7 @@
         saveMemoryBackup(sweetsData);
 
         if (isCloudReady && currentUser) {
+          await setDoc(getSiteSettingsDocRef(), { decoPng: pngToSave, updatedAt: Date.now() }, { merge: true });
           const cloudItems = sweetsData.filter(
             (item) => item.id && !String(item.id).startsWith("sample-") && !String(item.id).startsWith("local-")
           );
@@ -1741,6 +1920,59 @@
       }
     });
 
+    document.getElementById("btn-save-site-texts").addEventListener("click", async () => {
+      const updatedTexts = {
+        pageTitle: document.getElementById("cfg-page-title").value.trim() || DEFAULT_SITE_TEXTS.pageTitle,
+        brandTitle: document.getElementById("cfg-brand-title").value.trim() || DEFAULT_SITE_TEXTS.brandTitle,
+        brandBadge: document.getElementById("cfg-brand-badge").value.trim(),
+        brandSubtitle: document.getElementById("cfg-brand-subtitle").value.trim(),
+        bannerTag: document.getElementById("cfg-banner-tag").value.trim(),
+        bannerHeading: document.getElementById("cfg-banner-heading").value.trim(),
+        bannerDesc: document.getElementById("cfg-banner-desc").value.trim(),
+        searchPlaceholder: document.getElementById("cfg-search-placeholder").value.trim(),
+        priceLabel: document.getElementById("cfg-price-label").value.trim() || "ราคา",
+        currencyLabel: document.getElementById("cfg-currency-label").value.trim(),
+        sampleBtnText: document.getElementById("cfg-sample-btn-text").value.trim() || "ตัวอย่างกลุ่ม",
+        allTabText: document.getElementById("cfg-all-tab-text").value.trim() || "ทั้งหมด",
+        footerText: document.getElementById("cfg-footer-text").value.trim()
+      };
+
+      const btn = document.getElementById("btn-save-site-texts");
+      btn.disabled = true;
+      btn.classList.add("opacity-70");
+
+      try {
+        persistSavedSiteTexts(updatedTexts);
+        applySiteTextsToUI();
+        renderAll();
+
+        if (isCloudReady && currentUser) {
+          await setDoc(getSiteSettingsDocRef(), { texts: updatedTexts, updatedAt: Date.now() }, { merge: true });
+        }
+        showToast("บันทึกข้อความหน้าเว็บทั้งหมดเรียบร้อยแล้วค่ะ!");
+      } catch (err) {
+        console.error("Save site texts error:", err);
+        showToast("บันทึกข้อความหน้าเว็บในเครื่องเรียบร้อยแล้วค่ะ!");
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("opacity-70");
+      }
+    });
+
+    document.getElementById("btn-reset-site-texts").addEventListener("click", async () => {
+      persistSavedSiteTexts(DEFAULT_SITE_TEXTS);
+      applySiteTextsToUI();
+      renderAll();
+      if (isCloudReady && currentUser) {
+        try {
+          await setDoc(getSiteSettingsDocRef(), { texts: DEFAULT_SITE_TEXTS, updatedAt: Date.now() }, { merge: true });
+        } catch (e) {
+          console.warn("Reset site texts cloud warning:", e);
+        }
+      }
+      showToast("คืนค่าข้อความเริ่มต้นเรียบร้อยแล้วค่ะ!");
+    });
+
     document.getElementById("btn-clear-image").addEventListener("click", () => {
       document.getElementById("sweet-image-file").value = "";
       document.getElementById("sweet-image-url").value = "";
@@ -1756,6 +1988,7 @@
     document.getElementById("btn-cancel-delete").addEventListener("click", closeDeleteModal);
     document.getElementById("btn-confirm-delete").addEventListener("click", confirmDeleteSweet);
 
+    applySiteTextsToUI();
     renderAll();
     if (savedDecoPng) {
       setDecoPngPreview(savedDecoPng);
