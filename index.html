@@ -787,14 +787,18 @@
             .join("");
 
           const rawSampleUrl = item.sampleUrl && item.sampleUrl.trim() ? item.sampleUrl.trim() : "";
-          const safeSampleUrl = /^https?:\/\//i.test(rawSampleUrl) ? rawSampleUrl : "#";
-          const groupDemoBadge = rawSampleUrl
+          const safeSampleUrl = /^https?:\/\//i.test(rawSampleUrl)
+            ? rawSampleUrl
+            : rawSampleUrl
+            ? `https://${rawSampleUrl}`
+            : "";
+          const groupDemoBadge = safeSampleUrl
             ? `
               <a
                 href="${escapeHtml(safeSampleUrl)}"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-pink-100/90 hover:bg-pink-200 text-berryDark text-[10px] sm:text-xs font-bold border border-pink-300 shadow-2xs transition active:scale-95 w-fit"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 hover:bg-pink-100 text-berryDark text-[10px] sm:text-xs font-bold border border-pink-300 shadow-sm transition active:scale-95 w-fit"
               >
                 <span>🎀</span>
                 <span>ตัวอย่างกลุ่ม</span>
@@ -819,12 +823,15 @@
                       class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                       onerror="this.src='${fallbackImg}'"
                     />
-                    <div class="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-pink-950/35 via-pink-900/10 to-transparent pointer-events-none"></div>
-                    <div class="absolute top-2 left-2 right-8 flex flex-wrap gap-1">
-                    <div class="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-pink-950/25 via-pink-900/5 to-transparent pointer-events-none"></div>
-                    <div class="absolute top-2 left-2 right-8 flex flex-wrap gap-1">
+                    <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-pink-950/35 via-pink-900/10 to-transparent pointer-events-none"></div>
+                    <div class="absolute top-2 left-2 right-8 flex flex-wrap gap-1 z-10">
                       ${categoryBadges}
                     </div>
+                    ${
+                      safeSampleUrl
+                        ? `<div class="absolute bottom-2 left-2 z-10">${groupDemoBadge}</div>`
+                        : ""
+                    }
                   </div>
                 </div>
               </div>
@@ -843,8 +850,6 @@
                       <span class="text-[10px] sm:text-xs font-extrabold tracking-wider text-berry shrink-0">BAHT</span>
                     </div>
                   </div>
-
-                  ${groupDemoBadge}
                 </div>
               </div>
             </article>
@@ -1339,8 +1344,8 @@
     });
 
     function verifyAdminPin() {
-      const username = document.getElementById("admin-username-input").value.trim();
-      const pin = document.getElementById("admin-pin-input").value.trim();
+      const username = document.getElementById("admin-username-input").value.replace(/\s+/g, "").toLowerCase();
+      const pin = document.getElementById("admin-pin-input").value.replace(/\s+/g, "");
       if (username === "เจ้าเหมียว" && pin === "01082546") {
         adminUnlocked = true;
         const gate = document.getElementById("admin-gate-modal");
