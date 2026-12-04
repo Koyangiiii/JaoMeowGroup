@@ -151,6 +151,20 @@
           <p class="text-[11px] sm:text-xs text-cocoa/80">
             เค้กอบสดใหม่ ราคา <span class="font-bold text-berryDark bg-white/90 px-1.5 py-0.5 rounded-lg">BAHT</span> อัปเดตจาก Firebase เรียลไทม์
           </p>
+          <!-- ปุ่มลิงก์ตัวอย่างกลุ่มที่ตกแต่งน่ารักโทนชมพู (แสดงเมื่อแอดมินใส่ลิงก์ไว้) -->
+          <div id="group-demo-link-container" class="hidden pt-1">
+            <a
+              id="group-demo-link"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-pink-50 text-berryDark text-xs font-bold border-2 border-pink-300 shadow-soft hover:-translate-y-0.5 transition active:scale-95"
+            >
+              <span>🎀</span>
+              <span>ตัวอย่างกลุ่ม</span>
+              <span class="text-berry">↗</span>
+            </a>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-1.5 text-xl sm:text-2xl select-none bg-white/90 p-2.5 rounded-[22px] border-2 border-pink-200 shadow-xs shrink-0">
@@ -345,6 +359,32 @@
               ></textarea>
             </div>
 
+            <!-- ช่องลิงก์ตัวอย่างกลุ่ม (แสดงเป็นปุ่มข้อความ "ตัวอย่างกลุ่ม" บนหน้าร้าน) -->
+            <div class="p-3 rounded-2xl bg-pink-50/90 border border-pink-200 space-y-1.5">
+              <label for="group-demo-url-input" class="block text-xs font-bold text-berryDark flex items-center gap-1">
+                <span>🔗</span>
+                <span>ลิงก์ตัวอย่างกลุ่ม (แสดงข้อความ “ตัวอย่างกลุ่ม”)</span>
+              </label>
+              <div class="flex gap-2">
+                <input
+                  id="group-demo-url-input"
+                  type="url"
+                  placeholder="https://... (วางลิงก์ตัวอย่างกลุ่ม)"
+                  class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-pink-200 text-xs text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40"
+                />
+                <button
+                  id="btn-save-group-link"
+                  type="button"
+                  class="px-3 py-2 rounded-xl bg-berry hover:bg-berryDark text-white text-xs font-bold shadow-xs transition shrink-0"
+                >
+                  บันทึกลิงก์
+                </button>
+              </div>
+              <p class="text-[11px] text-cocoa/65">
+                เมื่อบันทึกแล้ว บนหน้าร้านจะโชว์ปุ่มตกแต่งน่ารักข้อความ <span class="font-bold text-berryDark">“ตัวอย่างกลุ่ม”</span>
+              </p>
+            </div>
+
             <!-- ปุ่มบันทึก -->
             <div class="pt-1 flex gap-2">
               <button
@@ -486,6 +526,7 @@
       getFirestore,
       collection,
       doc,
+      setDoc,
       addDoc,
       updateDoc,
       deleteDoc,
@@ -560,6 +601,8 @@
     let adminUnlocked = false;
     let formSelectedCategories = [];
     let customCreatedCategories = [];
+    let removedDefaultCategories = [];
+    let groupDemoLinkUrl = "";
 
     function showToast(message, type = "success") {
       const container = document.getElementById("toast-container");
@@ -621,6 +664,61 @@
       return collection(db, "artifacts", appId, "public", "data", "sweets_catalog");
     }
 
+    function getShopSettingsDoc() {
+      return doc(db, "artifacts", appId, "public", "data", "shop_settings", "group_demo");
+    }
+
+    function renderGroupDemoLink() {
+      const container = document.getElementById("group-demo-link-container");
+      const anchor = document.getElementById("group-demo-link");
+      const input = document.getElementById("group-demo-url-input");
+
+      if (input && document.activeElement !== input) {
+        input.value = groupDemoLinkUrl || "";
+      }
+
+      if (groupDemoLinkUrl && groupDemoLinkUrl.trim()) {
+        anchor.href = groupDemoLinkUrl.trim();
+        container.classList.remove("hidden");
+      } else {
+        anchor.href = "#";
+        container.classList.add("hidden");
+      }
+    }
+
+    async function saveGroupDemoLink() {
+      const input = document.getElementById("group-demo-url-input");
+      const rawUrl = input.value.trim();
+
+      if (rawUrl && !/^https?:\/\//i.test(rawUrl)) {
+        showToast("กรุณาขึ้นต้นลิงก์ด้วย http:// หรือ https:// ค่ะ", "error");
+        return;
+      }
+
+      groupDemoLinkUrl = rawUrl;
+      renderGroupDemoLink();
+
+      if (isCloudReady && currentUser) {
+        try {
+          await setDoc(
+            getShopSettingsDoc(),
+            {
+              groupDemoLinkUrl: rawUrl,
+              updatedAt: Date.now(),
+              updatedBy: currentUser.uid
+            },
+            { merge: true }
+          );
+          showToast(rawUrl ? "บันทึกลิงก์ “ตัวอย่างกลุ่ม” ลง Firebase แล้วค่ะ!" : "ล้างลิงก์ “ตัวอย่างกลุ่ม” แล้วค่ะ");
+        } catch (err) {
+          console.error("Save group link error:", err);
+          showToast("บันทึกลิงก์ในเครื่องแล้ว แต่ซิงค์ Firestore ไม่สำเร็จ", "error");
+        }
+      } else {
+        showToast(rawUrl ? "อัปเดตลิงก์ “ตัวอย่างกลุ่ม” แล้วค่ะ!" : "ล้างลิงก์ “ตัวอย่างกลุ่ม” แล้วค่ะ");
+      }
+    }
+
     async function initCloudDatabase() {
       try {
         const app = initializeApp(firebaseConfig);
@@ -661,6 +759,21 @@
             isCloudReady = false;
             setCloudStatus(false, "โหมดตัวอย่าง (ตรวจสอบสิทธิ์ Firestore)");
             renderAll();
+          }
+        );
+
+        // ฟังการอัปเดตลิงก์ตัวอย่างกลุ่มแบบเรียลไทม์
+        onSnapshot(
+          getShopSettingsDoc(),
+          (docSnap) => {
+            if (docSnap.exists()) {
+              const data = docSnap.data();
+              groupDemoLinkUrl = data.groupDemoLinkUrl || "";
+              renderGroupDemoLink();
+            }
+          },
+          (err) => {
+            console.error("Shop settings onSnapshot error:", err);
           }
         );
       } catch (err) {
@@ -829,22 +942,41 @@
       const pool = new Set(["เค้กสตรอว์เบอร์รี", "เค้กปอนด์", "คัพเค้ก", "โรลเค้ก", "เมนูแนะนำ", ...customCreatedCategories]);
       sweetsData.forEach((s) => getItemCategories(s).forEach((c) => pool.add(c)));
       formSelectedCategories.forEach((c) => pool.add(c));
+      removedDefaultCategories.forEach((c) => pool.delete(c));
+
+      const usedBySweets = new Set();
+      sweetsData.forEach((s) => getItemCategories(s).forEach((c) => usedBySweets.add(c)));
 
       chipsEl.innerHTML = Array.from(pool)
         .map((cat) => {
           const isSelected = formSelectedCategories.includes(cat);
+          const isUnused = !usedBySweets.has(cat) && !isSelected;
           return `
-            <button
-              type="button"
-              data-toggle-cat="${escapeHtml(cat)}"
-              class="toggle-cat-chip px-2.5 py-1 rounded-xl text-xs font-medium border transition ${
-                isSelected
-                  ? "bg-berryDark text-white border-berryDark shadow-xs"
-                  : "bg-pink-50 hover:bg-pink-100 text-cocoa border-pink-200"
-              }"
-            >
-              ${isSelected ? "✓" : "+"} ${escapeHtml(cat)}
-            </button>
+            <span class="inline-flex items-center gap-1 rounded-xl border transition ${
+              isSelected
+                ? "bg-berryDark text-white border-berryDark shadow-xs"
+                : "bg-pink-50 hover:bg-pink-100 text-cocoa border-pink-200"
+            }">
+              <button
+                type="button"
+                data-toggle-cat="${escapeHtml(cat)}"
+                class="toggle-cat-chip pl-2.5 ${isUnused ? "pr-1" : "pr-2.5"} py-1 text-xs font-medium"
+              >
+                ${isSelected ? "✓" : "+"} ${escapeHtml(cat)}
+              </button>
+              ${
+                isUnused
+                  ? `<button
+                      type="button"
+                      data-delete-unused-cat="${escapeHtml(cat)}"
+                      title="ลบหมวดหมู่ที่ไม่ได้ใช้ออก"
+                      class="delete-unused-cat pr-2 py-1 text-[10px] text-rose-500 hover:text-rose-700 font-bold"
+                    >
+                      ✕
+                    </button>`
+                  : ""
+              }
+            </span>
           `;
         })
         .join("");
@@ -860,6 +992,25 @@
           renderAdminCategorySelector();
         });
       });
+
+      chipsEl.querySelectorAll(".delete-unused-cat").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const cat = btn.getAttribute("data-delete-unused-cat");
+          customCreatedCategories = customCreatedCategories.filter((c) => c !== cat);
+          formSelectedCategories = formSelectedCategories.filter((c) => c !== cat);
+          if (!removedDefaultCategories.includes(cat)) {
+            removedDefaultCategories.push(cat);
+          }
+          if (selectedCategory === cat) {
+            selectedCategory = "ทั้งหมด";
+          }
+          renderAdminCategorySelector();
+          renderCategoryTabs();
+          renderProductGrid();
+          showToast(`ลบหมวดหมู่ "${cat}" ที่ไม่ได้ใช้ออกแล้วค่ะ`);
+        });
+      });
     }
 
     function addCustomCategoryFromInput() {
@@ -870,6 +1021,7 @@
         input.focus();
         return;
       }
+      removedDefaultCategories = removedDefaultCategories.filter((c) => c !== raw);
       if (!customCreatedCategories.includes(raw)) {
         customCreatedCategories.push(raw);
       }
@@ -966,6 +1118,7 @@
     }
 
     function renderAll() {
+      renderGroupDemoLink();
       renderCategoryTabs();
       renderProductGrid();
       renderAdminCategorySelector();
@@ -1265,6 +1418,13 @@
     });
 
     document.getElementById("btn-add-category").addEventListener("click", addCustomCategoryFromInput);
+    document.getElementById("btn-save-group-link").addEventListener("click", saveGroupDemoLink);
+    document.getElementById("group-demo-url-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        saveGroupDemoLink();
+      }
+    });
     document.getElementById("sweet-category-input").addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
