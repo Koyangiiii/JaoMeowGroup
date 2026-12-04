@@ -110,9 +110,8 @@
             <h1 class="text-base sm:text-xl font-bold text-cocoa tracking-tight truncate">Sweet Group Cover</h1>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-200/80 text-berryDark border border-pink-300 shrink-0">✿ SWEET</span>
           </div>
-          <p class="text-[11px] sm:text-xs text-cocoa/75 truncate flex items-center gap-1">
-            <span id="firebase-dot" class="w-2 h-2 rounded-full bg-pink-400 inline-block"></span>
-            <span id="firebase-status-text">กำลังเชื่อมต่อ Firebase...</span>
+          <p class="text-[11px] sm:text-xs text-cocoa/75 truncate">
+            คลังรูปปกกลุ่ม &amp; ราคาแต่ละกลุ่ม ธีมขนมหวาน ♡
           </p>
         </div>
       </div>
@@ -634,13 +633,8 @@
     }
 
     function setCloudStatus(connected, label) {
-      const dot = document.getElementById("firebase-dot");
-      const text = document.getElementById("firebase-status-text");
-      if (connected) {
-        dot.className = "w-2 h-2 rounded-full bg-emerald-400 inline-block";
-      } else {
-        dot.className = "w-2 h-2 rounded-full bg-pink-400 inline-block";
-      }
+      // ซ่อนข้อความสถานะการเชื่อมต่อเพื่อความสวยงามของธีมร้าน
+    }
       text.textContent = label;
     }
 
