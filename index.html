@@ -628,6 +628,44 @@
     let removedDefaultCategories = [];
     let currentDecoPng = "";
     let decoPngExplicitlyCleared = false;
+    const MEMORY_STORAGE_KEY = "__sweet_group_cover_memory_v1__";
+
+    function loadMemoryBackup() {
+      try {
+        if (window.__SWEET_BACKUP_DATA__ && Array.isArray(window.__SWEET_BACKUP_DATA__)) {
+          return window.__SWEET_BACKUP_DATA__;
+        }
+        if (window.name && window.name.startsWith(MEMORY_STORAGE_KEY)) {
+          const parsed = JSON.parse(window.name.slice(MEMORY_STORAGE_KEY.length));
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {
+        console.warn("Load backup warning:", e);
+      }
+      return null;
+    }
+
+    function saveMemoryBackup(list) {
+      try {
+        const slimList = list.map((item) => ({
+          ...item,
+          image: typeof item.image === "string" && item.image.length > 900000 ? "" : item.image,
+          decoPng: typeof item.decoPng === "string" && item.decoPng.length > 500000 ? "" : item.decoPng
+        }));
+        window.__SWEET_BACKUP_DATA__ = slimList;
+        const serialized = MEMORY_STORAGE_KEY + JSON.stringify(slimList);
+        if (serialized.length < 1800000) {
+          window.name = serialized;
+        }
+      } catch (e) {
+        console.warn("Save backup warning:", e);
+      }
+    }
+
+    const restoredBackup = loadMemoryBackup();
+    if (restoredBackup && restoredBackup.length > 0) {
+      sweetsData = restoredBackup;
+    }
 
     function showToast(message, type = "success") {
       const container = document.getElementById("toast-container");
@@ -776,13 +814,26 @@
             });
             list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-            sweetsData = list;
+            const backup = loadMemoryBackup() || [];
+            const localOnlyItems = backup.filter(
+              (b) =>
+                b &&
+                (String(b.id).startsWith("local-") || String(b.id).startsWith("cloud-")) &&
+                !list.some((remote) => remote.name === b.name && Number(remote.createdAt || 0) === Number(b.createdAt || 0))
+            );
+
+            sweetsData = [...localOnlyItems, ...list];
+            saveMemoryBackup(sweetsData);
             renderAll();
           },
           (err) => {
             console.error("Firestore onSnapshot error:", err);
             isCloudReady = false;
             setCloudStatus(false, "โหมดตัวอย่าง (ตรวจสอบสิทธิ์ Firestore)");
+            const backup = loadMemoryBackup();
+            if (backup && backup.length > 0) {
+              sweetsData = backup;
+            }
             renderAll();
           }
         );
@@ -790,6 +841,10 @@
         console.error("Firebase init fallback:", err);
         isCloudReady = false;
         setCloudStatus(false, "โหมดตัวอย่าง (ยังไม่ได้เปิด Firestore/Auth)");
+        const backup = loadMemoryBackup();
+        if (backup && backup.length > 0) {
+          sweetsData = backup;
+        }
         renderAll();
       }
     }
@@ -1173,6 +1228,7 @@
     }
 
     function renderAll() {
+      saveMemoryBackup(sweetsData);
       renderCategoryTabs();
       renderProductGrid();
       renderAdminCategorySelector();
@@ -1180,7 +1236,7 @@
       updateBannerDeco();
     }
 
-    function compressImageFile(file, maxWidth = 800, quality = 0.78) {
+    function compressImageFile(file, maxWidth = 640, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (event) => {
@@ -1200,7 +1256,19 @@
             if (isPng) {
               ctx.clearRect(0, 0, width, height);
               ctx.drawImage(img, 0, 0, width, height);
-              resolve(canvas.toDataURL("image/png"));
+              let pngData = canvas.toDataURL("image/png");
+              // หาก PNG base64 ใหญ่เกิน ~650KB ให้ย่อขนาดลงอีกเล็กน้อยแต่คงความโปร่งใส PNG ไว้
+              let scale = 0.8;
+              while (pngData.length > 650000 && width > 200) {
+                width = Math.round(width * scale);
+                height = Math.round(height * scale);
+                canvas.width = width;
+                canvas.height = height;
+                ctx.clearRect(0, 0, width, height);
+                ctx.drawImage(img, 0, 0, width, height);
+                pngData = canvas.toDataURL("image/png");
+              }
+              resolve(pngData);
             } else {
               ctx.fillStyle = "#FFFFFF";
               ctx.fillRect(0, 0, width, height);
@@ -1342,6 +1410,7 @@
             const newId = docRef?.id || ("cloud-" + Date.now());
             const withoutOld = editingId ? sweetsData.filter((s) => s.id !== editingId) : sweetsData;
             sweetsData = [{ id: newId, ...payload, createdAt: Date.now() }, ...withoutOld];
+            saveMemoryBackup(sweetsData);
             renderAll();
             showToast("บันทึกรูปปกกลุ่มลง Firebase เรียบร้อยแล้ว!");
           }
@@ -1357,12 +1426,24 @@
             });
             showToast("เพิ่มรูปปกกลุ่มใหม่แล้ว!");
           }
+          saveMemoryBackup(sweetsData);
           renderAll();
         }
         resetAdminForm();
       } catch (err) {
         console.error("Save error:", err);
-        showToast("บันทึกไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Firestore ใน Firebase Console ค่ะ", "error");
+        if (editingId) {
+          sweetsData = sweetsData.map((s) => (s.id === editingId ? { ...s, ...payload } : s));
+        } else {
+          sweetsData.unshift({
+            id: "local-" + Date.now(),
+            ...payload,
+            createdAt: Date.now()
+          });
+        }
+        saveMemoryBackup(sweetsData);
+        renderAll();
+        showToast("บันทึกในเซสชันนี้แล้ว (หากรีเฟรชแล้วข้อมูลยังไม่ขึ้น ตรวจสิทธิ์ Firestore ค่ะ)", "error");
       } finally {
         btn.disabled = false;
         btn.classList.remove("opacity-70");
@@ -1395,9 +1476,13 @@
         if (isCloudReady && currentUser && !idToDelete.startsWith("sample-") && !idToDelete.startsWith("local-")) {
           const docRef = doc(db, "artifacts", appId, "public", "data", "sweets_catalog", idToDelete);
           await deleteDoc(docRef);
+          sweetsData = sweetsData.filter((s) => s.id !== idToDelete);
+          saveMemoryBackup(sweetsData);
+          renderAll();
           showToast("ลบกลุ่มออกจาก Firebase แล้ว");
         } else {
           sweetsData = sweetsData.filter((s) => s.id !== idToDelete);
+          saveMemoryBackup(sweetsData);
           renderAll();
           showToast("ลบรายการกลุ่มแล้ว");
         }
