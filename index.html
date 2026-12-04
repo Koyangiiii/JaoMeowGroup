@@ -161,7 +161,7 @@
           </p>
         </div>
 
-        <div class="grid grid-cols-2 gap-1.5 text-xl sm:text-2xl select-none bg-white/90 p-2.5 rounded-[22px] border-2 border-pink-200 shadow-xs shrink-0">
+        <div id="banner-deco-box" class="grid grid-cols-2 gap-1.5 text-xl sm:text-2xl select-none bg-white/90 p-2.5 rounded-[22px] border-2 border-pink-200 shadow-xs shrink-0">
           <span class="animate-float">🍓</span>
           <span>🍰</span>
           <span>🍩</span>
@@ -311,6 +311,53 @@
                 placeholder="https://... (ลิงก์ตัวอย่างเฉพาะกลุ่มนี้)"
                 class="w-full px-3.5 py-2 rounded-2xl bg-cream border border-pink-200 text-xs text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40"
               />
+            </div>
+
+            <!-- ส่วนใส่รูป PNG แทนอิโมจิตกแต่ง (รองรับอัปโหลดไฟล์ PNG หรือวางลิงก์ PNG) -->
+            <div class="p-3 rounded-2xl bg-pink-50/90 border border-pink-200 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="sweet-deco-png-file" class="block text-xs font-semibold text-cocoa">
+                  รูป PNG แทนอิโมจิ 4 อัน
+                </label>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-berryDark border border-pink-200">
+                  PNG 4 จุด
+                </span>
+              </div>
+
+              <div class="flex items-center gap-2.5">
+                <label
+                  for="sweet-deco-png-file"
+                  class="px-3 py-1.5 rounded-xl bg-white hover:bg-pink-100 text-berryDark border border-pink-200 text-[11px] font-bold cursor-pointer transition shrink-0"
+                >
+                  🖼️ เลือกไฟล์ PNG
+                  <input id="sweet-deco-png-file" type="file" accept="image/png,.png" class="hidden" />
+                </label>
+
+                <input
+                  id="sweet-deco-png-url"
+                  type="url"
+                  placeholder="หรือวางลิงก์ไฟล์ .png"
+                  class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-white border border-pink-200 text-xs text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40"
+                />
+
+                <div class="w-9 h-9 rounded-xl bg-white border border-pink-200 flex items-center justify-center shrink-0 overflow-hidden">
+                  <img
+                    id="sweet-deco-png-preview"
+                    alt="ตัวอย่าง PNG แต่ง"
+                    class="hidden w-7 h-7 object-contain"
+                  />
+                  <span id="sweet-deco-png-fallback-emoji" class="text-base">🍓</span>
+                </div>
+
+                <button
+                  id="btn-clear-deco-png"
+                  type="button"
+                  title="ล้างรูป PNG แต่ง"
+                  class="hidden px-2 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold transition shrink-0"
+                >
+                  ✕
+                </button>
+              </div>
             </div>
 
             <!-- ส่วนเพิ่มรูปปกกลุ่มเอง -->
@@ -579,6 +626,7 @@
     let formSelectedCategories = [];
     let customCreatedCategories = [];
     let removedDefaultCategories = [];
+    let currentDecoPng = "";
 
     function showToast(message, type = "success") {
       const container = document.getElementById("toast-container");
@@ -630,6 +678,61 @@
         return [String(item.category).trim()];
       }
       return [];
+    }
+
+    function isValidPngSource(src) {
+      if (!src) return false;
+      const clean = String(src).trim();
+      if (!clean) return false;
+      return /^data:image\/png;base64,/i.test(clean) || /\.png(\?|#|$)/i.test(clean) || /^https?:\/\//i.test(clean);
+    }
+
+    function renderDecoIcon(pngSrc, fallbackEmoji, extraClass = "") {
+      if (pngSrc && String(pngSrc).trim()) {
+        return `<img src="${escapeHtml(String(pngSrc).trim())}" alt="ตกแต่ง" class="w-4 h-4 sm:w-5 sm:h-5 object-contain inline-block shrink-0 ${extraClass}" onerror="this.style.display='none'" />`;
+      }
+      return `<span class="${extraClass}">${fallbackEmoji}</span>`;
+    }
+
+    function updateBannerDeco() {
+      const box = document.getElementById("banner-deco-box");
+      if (!box) return;
+      const customItem = sweetsData.find((s) => s.decoPng && String(s.decoPng).trim());
+      const activePng = currentDecoPng || (customItem ? customItem.decoPng : "");
+      if (activePng) {
+        box.className = "grid grid-cols-2 gap-2 select-none bg-white/90 p-2.5 rounded-[22px] border-2 border-pink-200 shadow-xs shrink-0";
+        box.innerHTML = Array.from({ length: 4 }, (_, idx) => `
+          <img src="${escapeHtml(activePng)}" alt="ตกแต่ง ${idx + 1}" class="w-6 h-6 sm:w-7 sm:h-7 object-contain ${idx % 3 === 0 ? "animate-float" : ""}" onerror="this.outerHTML='<span>🍓</span>'" />
+        `).join("");
+      } else {
+        box.className = "grid grid-cols-2 gap-1.5 text-xl sm:text-2xl select-none bg-white/90 p-2.5 rounded-[22px] border-2 border-pink-200 shadow-xs shrink-0";
+        box.innerHTML = `
+          <span class="animate-float">🍓</span>
+          <span>🍰</span>
+          <span>🍩</span>
+          <span class="animate-float">🧁</span>
+        `;
+      }
+    }
+
+    function setDecoPngPreview(src) {
+      const img = document.getElementById("sweet-deco-png-preview");
+      const fallbackEmoji = document.getElementById("sweet-deco-png-fallback-emoji");
+      const clearBtn = document.getElementById("btn-clear-deco-png");
+      if (src && String(src).trim()) {
+        currentDecoPng = String(src).trim();
+        img.src = currentDecoPng;
+        img.classList.remove("hidden");
+        fallbackEmoji.classList.add("hidden");
+        clearBtn.classList.remove("hidden");
+      } else {
+        currentDecoPng = "";
+        img.src = "";
+        img.classList.add("hidden");
+        fallbackEmoji.classList.remove("hidden");
+        clearBtn.classList.add("hidden");
+      }
+      updateBannerDeco();
     }
 
     function setCloudStatus(connected, label) {
@@ -804,8 +907,8 @@
           return `
             <article class="group bg-white rounded-[28px] overflow-hidden border-2 border-pink-200/90 shadow-card hover:shadow-soft hover:-translate-y-0.5 transition duration-300 flex flex-col relative">
               <!-- โบว์และสติกเกอร์ตกแต่งมุมการ์ด -->
-              <span class="absolute top-2.5 right-2.5 z-10 text-sm bg-white/95 w-7 h-7 rounded-full flex items-center justify-center shadow-xs border border-pink-200 pointer-events-none select-none">
-                🍰
+              <span class="absolute top-2.5 right-2.5 z-10 text-sm bg-white/95 w-7 h-7 rounded-full flex items-center justify-center shadow-xs border border-pink-200 pointer-events-none select-none overflow-hidden">
+                ${renderDecoIcon(item.decoPng, "🍰")}
               </span>
 
               <div class="p-2.5 pb-1">
@@ -828,14 +931,12 @@
               <div class="px-3 pb-3.5 pt-1 flex-1 flex flex-col justify-between gap-2 bg-gradient-to-b from-white to-pink-50/60">
                 <div class="space-y-2">
                   <h3 class="text-xs sm:text-base font-bold text-cocoa line-clamp-1 flex items-center gap-1 px-0.5">
-                    <span class="text-berry text-xs">🍓</span>
                     <span class="truncate">${escapeHtml(item.name)}</span>
                   </h3>
 
                   <div class="flex items-center justify-between gap-1.5 bg-pink-50/90 px-2.5 py-1.5 rounded-2xl border border-pink-200/80">
-                    <span class="text-[11px] sm:text-xs font-bold text-berryDark shrink-0 flex items-center gap-0.5">
-                      <span>🩷</span>
-                      <span>ราคา</span>
+                    <span class="text-[11px] sm:text-xs font-bold text-berryDark shrink-0">
+                      ราคา
                     </span>
                     <div class="flex items-center gap-1 bg-white px-2.5 py-0.5 rounded-xl border border-pink-200 shadow-2xs min-w-0">
                       <span class="text-xs sm:text-sm font-extrabold text-berryDark truncate">${escapeHtml(formatPriceNumber(item.price))}</span>
@@ -1073,6 +1174,7 @@
       renderProductGrid();
       renderAdminCategorySelector();
       renderAdminList();
+      updateBannerDeco();
     }
 
     function compressImageFile(file, maxWidth = 800, quality = 0.78) {
@@ -1127,6 +1229,7 @@
       document.getElementById("submit-btn-text").textContent = "บันทึกลงฐานข้อมูล Firebase";
       document.getElementById("btn-cancel-edit").classList.add("hidden");
       setPreviewImage("");
+      setDecoPngPreview("");
     }
 
     function startEditSweet(id) {
@@ -1139,6 +1242,9 @@
       renderAdminCategorySelector();
       document.getElementById("sweet-price").value = target.price ?? "";
       document.getElementById("sweet-sample-url").value = target.sampleUrl || "";
+      document.getElementById("sweet-deco-png-url").value =
+        target.decoPng && !target.decoPng.startsWith("data:") ? target.decoPng : "";
+      setDecoPngPreview(target.decoPng || "");
       document.getElementById("sweet-image-url").value =
         target.image && !target.image.startsWith("data:") ? target.image : "";
       setPreviewImage(target.image || "");
@@ -1164,6 +1270,8 @@
       }
       const priceInputVal = document.getElementById("sweet-price").value.trim();
       const sampleUrl = document.getElementById("sweet-sample-url").value.trim();
+      const decoPngUrl = document.getElementById("sweet-deco-png-url").value.trim();
+      const finalDecoPng = currentDecoPng || decoPngUrl || "";
       const urlInput = document.getElementById("sweet-image-url").value.trim();
       const finalImage = currentImageBase64OrUrl || urlInput || "";
 
@@ -1188,6 +1296,7 @@
         category: formSelectedCategories[0],
         price: priceValue,
         sampleUrl,
+        decoPng: finalDecoPng,
         image: finalImage,
         updatedAt: Date.now()
       };
@@ -1398,6 +1507,30 @@
     document.getElementById("sweet-image-url").addEventListener("input", (e) => {
       const url = e.target.value.trim();
       setPreviewImage(url);
+    });
+
+    document.getElementById("sweet-deco-png-file").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const pngDataUrl = await compressImageFile(file, 200, 0.92);
+        document.getElementById("sweet-deco-png-url").value = "";
+        setDecoPngPreview(pngDataUrl);
+        showToast("ใส่รูป PNG แต่งเรียบร้อยแล้วค่ะ!");
+      } catch (err) {
+        console.error(err);
+        showToast("ไม่สามารถอ่านไฟล์ PNG ได้", "error");
+      }
+    });
+
+    document.getElementById("sweet-deco-png-url").addEventListener("input", (e) => {
+      setDecoPngPreview(e.target.value.trim());
+    });
+
+    document.getElementById("btn-clear-deco-png").addEventListener("click", () => {
+      document.getElementById("sweet-deco-png-file").value = "";
+      document.getElementById("sweet-deco-png-url").value = "";
+      setDecoPngPreview("");
     });
 
     document.getElementById("btn-clear-image").addEventListener("click", () => {
