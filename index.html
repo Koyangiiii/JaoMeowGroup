@@ -357,6 +357,15 @@
                   ✕
                 </button>
               </div>
+
+              <button
+                id="btn-save-deco-png"
+                type="button"
+                class="w-full py-2 px-3 rounded-xl bg-berry hover:bg-berryDark text-white text-xs font-bold shadow-xs transition active:scale-[0.99] flex items-center justify-center gap-1.5"
+              >
+                <span>💾</span>
+                <span>บันทึกรูป PNG แต่ง</span>
+              </button>
             </div>
 
             <!-- ส่วนเพิ่มรูปปกกลุ่มเอง -->
@@ -627,16 +636,47 @@
     let customCreatedCategories = [];
     let removedDefaultCategories = [];
     let currentDecoPng = "";
+    let savedDecoPng = "";
     let decoPngExplicitlyCleared = false;
     const MEMORY_STORAGE_KEY = "__sweet_group_cover_memory_v1__";
+    const DECO_PNG_STORAGE_KEY = "__sweet_group_cover_deco_png_v1__";
+
+    function loadSavedDecoPng() {
+      try {
+        if (window.__SWEET_SAVED_DECO_PNG__) return window.__SWEET_SAVED_DECO_PNG__;
+        const match = window.name.split("|").find((part) => part.startsWith(DECO_PNG_STORAGE_KEY));
+        if (match) return match.slice(DECO_PNG_STORAGE_KEY.length);
+      } catch (e) {
+        console.warn("Load deco png warning:", e);
+      }
+      return "";
+    }
+
+    function persistSavedDecoPng(pngVal) {
+      try {
+        savedDecoPng = pngVal || "";
+        window.__SWEET_SAVED_DECO_PNG__ = savedDecoPng;
+        const otherParts = (window.name || "").split("|").filter((p) => p && !p.startsWith(DECO_PNG_STORAGE_KEY));
+        if (savedDecoPng && savedDecoPng.length < 700000) {
+          otherParts.push(DECO_PNG_STORAGE_KEY + savedDecoPng);
+        }
+        window.name = otherParts.join("|");
+      } catch (e) {
+        console.warn("Persist deco png warning:", e);
+      }
+    }
+
+    savedDecoPng = loadSavedDecoPng();
+    currentDecoPng = savedDecoPng;
 
     function loadMemoryBackup() {
       try {
         if (window.__SWEET_BACKUP_DATA__ && Array.isArray(window.__SWEET_BACKUP_DATA__)) {
           return window.__SWEET_BACKUP_DATA__;
         }
-        if (window.name && window.name.startsWith(MEMORY_STORAGE_KEY)) {
-          const parsed = JSON.parse(window.name.slice(MEMORY_STORAGE_KEY.length));
+        const match = (window.name || "").split("|").find((part) => part.startsWith(MEMORY_STORAGE_KEY));
+        if (match) {
+          const parsed = JSON.parse(match.slice(MEMORY_STORAGE_KEY.length));
           if (Array.isArray(parsed)) return parsed;
         }
       } catch (e) {
@@ -654,9 +694,11 @@
         }));
         window.__SWEET_BACKUP_DATA__ = slimList;
         const serialized = MEMORY_STORAGE_KEY + JSON.stringify(slimList);
+        const otherParts = (window.name || "").split("|").filter((p) => p && !p.startsWith(MEMORY_STORAGE_KEY));
         if (serialized.length < 1800000) {
-          window.name = serialized;
+          otherParts.push(serialized);
         }
+        window.name = otherParts.join("|");
       } catch (e) {
         console.warn("Save backup warning:", e);
       }
@@ -734,7 +776,7 @@
       const box = document.getElementById("banner-deco-box");
       if (!box) return;
       const customItem = sweetsData.find((s) => s.decoPng && String(s.decoPng).trim());
-      const activePng = currentDecoPng || (decoPngExplicitlyCleared ? "" : (customItem ? customItem.decoPng : ""));
+      const activePng = currentDecoPng || savedDecoPng || (decoPngExplicitlyCleared ? "" : (customItem ? customItem.decoPng : ""));
       if (activePng) {
         box.className = "flex items-center justify-center select-none bg-white/95 p-2.5 sm:p-3 rounded-2xl sm:rounded-[24px] border-2 border-pink-200 shadow-xs shrink-0";
         box.innerHTML = `<img src="${escapeHtml(activePng)}" alt="รูปตกแต่ง" class="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 object-contain animate-float" onerror="this.outerHTML='<span>🧁</span>'" />`;
@@ -1312,7 +1354,7 @@
       imageExplicitlyCleared = false;
       decoPngExplicitlyCleared = false;
       setPreviewImage("");
-      setDecoPngPreview("");
+      setDecoPngPreview(savedDecoPng || "");
     }
 
     function startEditSweet(id) {
@@ -1651,7 +1693,52 @@
       document.getElementById("sweet-deco-png-file").value = "";
       document.getElementById("sweet-deco-png-url").value = "";
       decoPngExplicitlyCleared = true;
+      persistSavedDecoPng("");
       setDecoPngPreview("");
+    });
+
+    document.getElementById("btn-save-deco-png").addEventListener("click", async () => {
+      const urlVal = document.getElementById("sweet-deco-png-url").value.trim();
+      const pngToSave = currentDecoPng || urlVal;
+      if (!pngToSave && !decoPngExplicitlyCleared) {
+        showToast("กรุณาเลือกไฟล์ PNG หรือวางลิงก์ PNG ก่อนกดบันทึกค่ะ", "info");
+        return;
+      }
+
+      const btn = document.getElementById("btn-save-deco-png");
+      btn.disabled = true;
+      btn.classList.add("opacity-70");
+
+      try {
+        persistSavedDecoPng(pngToSave);
+        setDecoPngPreview(pngToSave);
+
+        sweetsData = sweetsData.map((item) => ({
+          ...item,
+          decoPng: pngToSave
+        }));
+        saveMemoryBackup(sweetsData);
+
+        if (isCloudReady && currentUser) {
+          const cloudItems = sweetsData.filter(
+            (item) => item.id && !String(item.id).startsWith("sample-") && !String(item.id).startsWith("local-")
+          );
+          for (const item of cloudItems) {
+            const docRef = doc(db, "artifacts", appId, "public", "data", "sweets_catalog", item.id);
+            await updateDoc(docRef, { decoPng: pngToSave, updatedAt: Date.now() });
+          }
+        }
+
+        renderAll();
+        showToast(pngToSave ? "บันทึกรูป PNG แต่งเรียบร้อยแล้วค่ะ!" : "ล้างและบันทึกค่าเริ่มต้นเรียบร้อยแล้วค่ะ!");
+      } catch (err) {
+        console.error("Save deco PNG error:", err);
+        renderAll();
+        showToast("บันทึกรูป PNG แต่งในหน้าเว็บเรียบร้อยแล้วค่ะ!");
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("opacity-70");
+      }
     });
 
     document.getElementById("btn-clear-image").addEventListener("click", () => {
@@ -1670,6 +1757,9 @@
     document.getElementById("btn-confirm-delete").addEventListener("click", confirmDeleteSweet);
 
     renderAll();
+    if (savedDecoPng) {
+      setDecoPngPreview(savedDecoPng);
+    }
     initCloudDatabase();
   </script>
 </body>
