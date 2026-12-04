@@ -318,29 +318,17 @@
               <div class="flex items-center justify-between gap-2">
                 <label for="sweet-deco-png-file" class="block text-xs font-bold text-berryDark flex items-center gap-1">
                   <span>🎀</span>
-                  <span>ตั้งค่ารูป PNG แทนอิโมจิ 4 อัน (หน้าแอดมิน)</span>
+                  <span>ตั้งค่ารูป PNG แต่ง (รูปเดียว)</span>
                 </label>
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-berryDark border border-pink-200">
-                  PNG 4 จุด
+                  PNG รูปเดียว
                 </span>
               </div>
 
-              <div class="grid grid-cols-4 gap-1.5 bg-white/90 p-2 rounded-2xl border border-pink-200 place-items-center" id="admin-four-png-preview">
-                <div class="w-9 h-9 rounded-xl bg-pink-50 border border-pink-100 flex items-center justify-center overflow-hidden">
-                  <img class="admin-png-slot hidden w-7 h-7 object-contain" alt="PNG 1" />
-                  <span class="admin-emoji-slot text-base">🍓</span>
-                </div>
-                <div class="w-9 h-9 rounded-xl bg-pink-50 border border-pink-100 flex items-center justify-center overflow-hidden">
-                  <img class="admin-png-slot hidden w-7 h-7 object-contain" alt="PNG 2" />
-                  <span class="admin-emoji-slot text-base">🍰</span>
-                </div>
-                <div class="w-9 h-9 rounded-xl bg-pink-50 border border-pink-100 flex items-center justify-center overflow-hidden">
-                  <img class="admin-png-slot hidden w-7 h-7 object-contain" alt="PNG 3" />
-                  <span class="admin-emoji-slot text-base">🍩</span>
-                </div>
-                <div class="w-9 h-9 rounded-xl bg-pink-50 border border-pink-100 flex items-center justify-center overflow-hidden">
-                  <img class="admin-png-slot hidden w-7 h-7 object-contain" alt="PNG 4" />
-                  <span class="admin-emoji-slot text-base">🧁</span>
+              <div class="flex items-center justify-center bg-white/90 p-2.5 rounded-2xl border border-pink-200" id="admin-four-png-preview">
+                <div class="w-12 h-12 rounded-2xl bg-pink-50 border border-pink-100 flex items-center justify-center overflow-hidden">
+                  <img class="admin-png-slot hidden w-10 h-10 object-contain" alt="รูป PNG แต่ง" />
+                  <span class="admin-emoji-slot text-2xl">🧁</span>
                 </div>
               </div>
 
@@ -708,10 +696,8 @@
       const customItem = sweetsData.find((s) => s.decoPng && String(s.decoPng).trim());
       const activePng = currentDecoPng || (customItem ? customItem.decoPng : "");
       if (activePng) {
-        box.className = "grid grid-cols-2 gap-2 select-none bg-white/90 p-2.5 rounded-[22px] border-2 border-pink-200 shadow-xs shrink-0";
-        box.innerHTML = Array.from({ length: 4 }, (_, idx) => `
-          <img src="${escapeHtml(activePng)}" alt="ตกแต่ง ${idx + 1}" class="w-6 h-6 sm:w-7 sm:h-7 object-contain ${idx % 3 === 0 ? "animate-float" : ""}" onerror="this.outerHTML='<span>🍓</span>'" />
-        `).join("");
+        box.className = "flex items-center justify-center select-none bg-white/90 p-2.5 rounded-[22px] border-2 border-pink-200 shadow-xs shrink-0";
+        box.innerHTML = `<img src="${escapeHtml(activePng)}" alt="รูปตกแต่ง" class="w-11 h-11 sm:w-12 sm:h-12 object-contain animate-float" onerror="this.outerHTML='<span>🧁</span>'" />`;
       } else {
         box.className = "grid grid-cols-2 gap-1.5 text-xl sm:text-2xl select-none bg-white/90 p-2.5 rounded-[22px] border-2 border-pink-200 shadow-xs shrink-0";
         box.innerHTML = `
