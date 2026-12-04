@@ -56,7 +56,31 @@
       background-position: 0 0, 14px 14px;
     }
     /* ซ่อน scrollbar ของแถบหมวดหมู่บนมือถือแต่ยังเลื่อนได้ */
-/* ... existing code ... -->
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(3deg); }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-polka min-h-screen flex flex-col font-sans antialiased selection:bg-pink-200 selection:text-cocoa">
+
   <!-- Toast แจ้งเตือนมุมขวาล่าง -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -153,21 +177,7 @@
         <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
       </div>
 
-      <!-- สถานะกำลังโหลด -->
-      <div id="shop-loading" class="grid grid-cols-2 gap-3 sm:gap-5">
-        <div class="bg-white rounded-3xl p-3 border border-pink-100 animate-pulse space-y-2.5">
-          <div class="h-32 bg-pink-100/70 rounded-2xl"></div>
-          <div class="h-3.5 bg-pink-100/70 rounded w-3/4"></div>
-          <div class="h-3.5 bg-pink-100/70 rounded w-1/2"></div>
-        </div>
-        <div class="bg-white rounded-3xl p-3 border border-pink-100 animate-pulse space-y-2.5">
-          <div class="h-32 bg-pink-100/70 rounded-2xl"></div>
-          <div class="h-3.5 bg-pink-100/70 rounded w-3/4"></div>
-          <div class="h-3.5 bg-pink-100/70 rounded w-1/2"></div>
-        </div>
-      </div>
-
-      <!-- กริดแสดงรูปภาพและเมนูขนมแบ่งเป็น 2 ฝั่งบนโทรศัพท์มือถือ -->
+      <!-- กริดแสดงรูปภาพและเมนูเค้กแบ่งเป็น 2 ฝั่งบนโทรศัพท์มือถือ -->
       <div id="product-grid" class="grid grid-cols-2 gap-3 sm:gap-5"></div>
 
       <!-- กรณีไม่พบเค้ก -->
@@ -482,16 +492,16 @@
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const appId = typeof __app_id !== "undefined" ? __app_id : "sweet-shop-default";
+    const appId = typeof __app_id !== "undefined" ? __app_id : "jaomeowgroup";
     const firebaseConfig = typeof __firebase_config !== "undefined"
       ? JSON.parse(__firebase_config)
       : {
-          apiKey: "demo-key",
-          authDomain: "demo.firebaseapp.com",
-          projectId: "demo-project",
-          storageBucket: "demo.appspot.com",
-          messagingSenderId: "000000000000",
-          appId: "1:000000000000:web:0000000000000000"
+          apiKey: "AIzaSyBOU68Cy1RjXap7gn9BURhw7Q7788FhLmU",
+          authDomain: "jaomeowgroup.firebaseapp.com",
+          projectId: "jaomeowgroup",
+          storageBucket: "jaomeowgroup.firebasestorage.app",
+          messagingSenderId: "337156776074",
+          appId: "1:337156776074:web:4059b942cb9e414d6ccd73"
         };
 
     let db = null;
@@ -499,17 +509,9 @@
     let currentUser = null;
     let isCloudReady = false;
 
-    let sweetsData = [];
-    let selectedCategory = "ทั้งหมด";
-    let searchQuery = "";
-    let currentImageBase64OrUrl = "";
-    let pendingDeleteId = null;
-    let adminUnlocked = false;
-    let formSelectedCategories = [];
-    let customCreatedCategories = [];
-
     const SAMPLE_SWEETS = [
       {
+        id: "sample-1",
         name: "สตรอว์เบอร์รีชอร์ตเค้กครีมสด",
         categories: ["เค้กสตรอว์เบอร์รี", "เมนูแนะนำ"],
         category: "เค้กสตรอว์เบอร์รี",
@@ -519,6 +521,7 @@
         createdAt: Date.now() - 40000
       },
       {
+        id: "sample-2",
         name: "พิงก์เวลเวตครีมชีสเค้ก",
         categories: ["เค้กปอนด์", "ครีมชีส"],
         category: "เค้กปอนด์",
@@ -528,6 +531,7 @@
         createdAt: Date.now() - 30000
       },
       {
+        id: "sample-3",
         name: "คัพเค้กโบว์ชมพูริบบิ้น",
         categories: ["คัพเค้ก", "เค้กวันเกิด"],
         category: "คัพเค้ก",
@@ -537,6 +541,7 @@
         createdAt: Date.now() - 20000
       },
       {
+        id: "sample-4",
         name: "โรลเค้กซากุระสตรอว์เบอร์รี",
         categories: ["โรลเค้ก", "เมนูแนะนำ"],
         category: "โรลเค้ก",
@@ -546,7 +551,139 @@
         createdAt: Date.now() - 10000
       }
     ];
-// ... existing code ... -->
+
+    let sweetsData = [...SAMPLE_SWEETS];
+    let selectedCategory = "ทั้งหมด";
+    let searchQuery = "";
+    let currentImageBase64OrUrl = "";
+    let pendingDeleteId = null;
+    let adminUnlocked = false;
+    let formSelectedCategories = [];
+    let customCreatedCategories = [];
+
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      const styles =
+        type === "error"
+          ? "bg-rose-500 text-white"
+          : type === "info"
+          ? "bg-cocoa text-white"
+          : "bg-berry text-white";
+      el.className = `${styles} px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 animate-pop pointer-events-auto`;
+      el.innerHTML = `<span>${type === "error" ? "⚠️" : "🎀"}</span><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(6px)";
+        el.style.transition = "all 0.25s ease";
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function formatPriceNumber(price) {
+      const num = Number(price);
+      if (Number.isNaN(num)) return "0";
+      return Number.isInteger(num) ? num.toLocaleString("en-US") : num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getItemCategories(item) {
+      if (Array.isArray(item.categories) && item.categories.length > 0) {
+        return item.categories.map((c) => String(c).trim()).filter(Boolean);
+      }
+      if (item.category && String(item.category).trim()) {
+        return [String(item.category).trim()];
+      }
+      return [];
+    }
+
+    function setCloudStatus(connected, label) {
+      const dot = document.getElementById("firebase-dot");
+      const text = document.getElementById("firebase-status-text");
+      if (connected) {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400 inline-block";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-pink-400 inline-block";
+      }
+      text.textContent = label;
+    }
+
+    function getPublicSweetsCollection() {
+      return collection(db, "artifacts", appId, "public", "data", "sweets_catalog");
+    }
+
+    async function initCloudDatabase() {
+      try {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        if (!currentUser) return;
+
+        isCloudReady = true;
+        setCloudStatus(true, "เชื่อมต่อ Firebase แล้ว (เรียลไทม์)");
+
+        const colRef = getPublicSweetsCollection();
+        onSnapshot(
+          colRef,
+          (snapshot) => {
+            const list = [];
+            snapshot.forEach((docSnap) => {
+              list.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+            if (list.length > 0) {
+              sweetsData = list;
+            } else {
+              sweetsData = [...SAMPLE_SWEETS];
+            }
+            renderAll();
+          },
+          (err) => {
+            console.error("Firestore onSnapshot error:", err);
+            isCloudReady = false;
+            setCloudStatus(false, "โหมดตัวอย่าง (ตรวจสอบสิทธิ์ Firestore)");
+            renderAll();
+          }
+        );
+      } catch (err) {
+        console.error("Firebase init fallback:", err);
+        isCloudReady = false;
+        setCloudStatus(false, "โหมดตัวอย่าง (ยังไม่ได้เปิด Firestore/Auth)");
+        renderAll();
+      }
+    }
+
+    function renderCategoryTabs() {
+      const tabsEl = document.getElementById("category-tabs");
+      const catSet = new Set(["ทั้งหมด"]);
+      sweetsData.forEach((item) => {
+        getItemCategories(item).forEach((c) => catSet.add(c));
+      });
+      customCreatedCategories.forEach((c) => catSet.add(c));
+
+      const categories = Array.from(catSet);
+      if (!categories.includes(selectedCategory)) {
+        selectedCategory = "ทั้งหมด";
+      }
+
       tabsEl.innerHTML = categories
         .map((cat) => {
           const active = cat === selectedCategory;
@@ -566,7 +703,38 @@
           `;
         })
         .join("");
-// ... existing code ... -->
+
+      tabsEl.querySelectorAll(".cat-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedCategory = btn.getAttribute("data-category");
+          renderCategoryTabs();
+          renderProductGrid();
+        });
+      });
+    }
+
+    function renderProductGrid() {
+      const grid = document.getElementById("product-grid");
+      const emptyState = document.getElementById("empty-state");
+
+      const filtered = sweetsData.filter((item) => {
+        const itemCats = getItemCategories(item);
+        const matchCat = selectedCategory === "ทั้งหมด" || itemCats.includes(selectedCategory);
+        const q = searchQuery.trim().toLowerCase();
+        const matchQuery =
+          !q ||
+          (item.name || "").toLowerCase().includes(q) ||
+          itemCats.some((c) => c.toLowerCase().includes(q)) ||
+          (item.description || "").toLowerCase().includes(q);
+        return matchCat && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
       emptyState.classList.add("hidden");
       const fallbackImg = "https://placehold.co/600x400/FFD6E7/6E354B?text=Pink+Cake";
 
@@ -624,14 +792,229 @@
         })
         .join("");
     }
-// ... existing code ... -->
+
+    function renderAdminCategorySelector() {
+      const selectedBox = document.getElementById("selected-categories-box");
+      const chipsEl = document.getElementById("quick-category-chips");
+
+      if (formSelectedCategories.length === 0) {
+        selectedBox.innerHTML = `<span class="text-[11px] text-cocoa/50 px-1">ยังไม่ได้เลือกหมวดหมู่ (พิมพ์เพิ่มด้านล่างหรือคลิกเลือกได้หลายหมวด)</span>`;
+      } else {
+        selectedBox.innerHTML = formSelectedCategories
+          .map(
+            (cat) => `
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-berry text-white text-xs font-semibold shadow-xs">
+                <span>${escapeHtml(cat)}</span>
+                <button
+                  type="button"
+                  data-remove-cat="${escapeHtml(cat)}"
+                  class="remove-selected-cat w-4 h-4 rounded-full bg-white/25 hover:bg-white/40 flex items-center justify-center text-[10px] leading-none"
+                >
+                  ✕
+                </button>
+              </span>
+            `
+          )
+          .join("");
+
+        selectedBox.querySelectorAll(".remove-selected-cat").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = btn.getAttribute("data-remove-cat");
+            formSelectedCategories = formSelectedCategories.filter((c) => c !== target);
+            renderAdminCategorySelector();
+          });
+        });
+      }
+
+      const pool = new Set(["เค้กสตรอว์เบอร์รี", "เค้กปอนด์", "คัพเค้ก", "โรลเค้ก", "เมนูแนะนำ", ...customCreatedCategories]);
+      sweetsData.forEach((s) => getItemCategories(s).forEach((c) => pool.add(c)));
+      formSelectedCategories.forEach((c) => pool.add(c));
+
+      chipsEl.innerHTML = Array.from(pool)
+        .map((cat) => {
+          const isSelected = formSelectedCategories.includes(cat);
+          return `
+            <button
+              type="button"
+              data-toggle-cat="${escapeHtml(cat)}"
+              class="toggle-cat-chip px-2.5 py-1 rounded-xl text-xs font-medium border transition ${
+                isSelected
+                  ? "bg-berryDark text-white border-berryDark shadow-xs"
+                  : "bg-pink-50 hover:bg-pink-100 text-cocoa border-pink-200"
+              }"
+            >
+              ${isSelected ? "✓" : "+"} ${escapeHtml(cat)}
+            </button>
+          `;
+        })
+        .join("");
+
+      chipsEl.querySelectorAll(".toggle-cat-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cat = btn.getAttribute("data-toggle-cat");
+          if (formSelectedCategories.includes(cat)) {
+            formSelectedCategories = formSelectedCategories.filter((c) => c !== cat);
+          } else {
+            formSelectedCategories.push(cat);
+          }
+          renderAdminCategorySelector();
+        });
+      });
+    }
+
+    function addCustomCategoryFromInput() {
+      const input = document.getElementById("sweet-category-input");
+      const raw = input.value.trim();
+      if (!raw) {
+        showToast("กรุณาพิมพ์ชื่อหมวดหมู่ก่อนกดเพิ่มค่ะ", "info");
+        input.focus();
+        return;
+      }
+      if (!customCreatedCategories.includes(raw)) {
+        customCreatedCategories.push(raw);
+      }
+      if (!formSelectedCategories.includes(raw)) {
+        formSelectedCategories.push(raw);
+      }
+      input.value = "";
+      renderAdminCategorySelector();
+      renderCategoryTabs();
+      showToast(`เพิ่มหมวดหมู่ "${raw}" แล้วค่ะ`);
+    }
+
+    function renderAdminList() {
+      const listEl = document.getElementById("admin-item-list");
+      const countEl = document.getElementById("admin-total-count");
+      countEl.textContent = sweetsData.length;
+
+      if (sweetsData.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-10 px-4 rounded-2xl border-2 border-dashed border-pink-200 bg-cream/60">
+            <p class="text-sm font-semibold text-cocoa">ยังไม่มีรายการเค้กในระบบ</p>
+            <p class="text-xs text-cocoa/60 mt-1">เพิ่มเค้กใหม่จากฟอร์มด้านซ้าย หรือกดปุ่ม "เติมตัวอย่างเค้ก"</p>
+          </div>
+        `;
+        return;
+      }
+
+      const fallbackImg = "https://placehold.co/200x200/FFD6E7/6E354B?text=Cake";
+      listEl.innerHTML = sweetsData
+        .map((item) => {
+          const imgSrc = item.image && item.image.trim() ? item.image.trim() : fallbackImg;
+          const cats = getItemCategories(item);
+          const catBadges = (cats.length > 0 ? cats : ["ทั่วไป"])
+            .map(
+              (c) => `
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-pink-100 text-berryDark">
+                  ${escapeHtml(c)}
+                </span>
+              `
+            )
+            .join("");
+
+          return `
+            <div class="flex items-center gap-3 p-3 rounded-2xl bg-cream/70 border border-pink-200 hover:bg-pink-50/70 transition">
+              <img
+                src="${escapeHtml(imgSrc)}"
+                alt="${escapeHtml(item.name)}"
+                class="w-16 h-16 rounded-xl object-cover border border-pink-200 shrink-0 bg-white"
+                onerror="this.src='${fallbackImg}'"
+              />
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-1 mb-0.5">
+                  ${catBadges}
+                </div>
+                <h4 class="text-sm font-bold text-cocoa truncate">${escapeHtml(item.name)}</h4>
+                <p class="text-xs text-cocoa/80 mt-0.5">
+                  ราคา <span class="font-bold text-berryDark">${formatPriceNumber(item.price)}</span> <span class="font-bold text-berry">BAHT</span>
+                </p>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  data-edit-id="${escapeHtml(item.id)}"
+                  class="btn-edit-item px-3 py-1.5 rounded-xl bg-white hover:bg-pink-100 text-berryDark border border-pink-200 text-xs font-semibold transition"
+                >
+                  ✏️ แก้ไข
+                </button>
+                <button
+                  type="button"
+                  data-delete-id="${escapeHtml(item.id)}"
+                  class="btn-delete-item px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-semibold transition"
+                >
+                  🗑️ ลบ
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      listEl.querySelectorAll(".btn-edit-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-edit-id");
+          startEditSweet(id);
+        });
+      });
+
+      listEl.querySelectorAll(".btn-delete-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-delete-id");
+          openDeleteModal(id);
+        });
+      });
+    }
+
+    function renderAll() {
+      renderCategoryTabs();
+      renderProductGrid();
+      renderAdminCategorySelector();
+      renderAdminList();
+    }
+
+    function compressImageFile(file, maxWidth = 800, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = event.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
     function setPreviewImage(src) {
       const preview = document.getElementById("sweet-image-preview");
       const clearBtn = document.getElementById("btn-clear-image");
       const placeholder = "https://placehold.co/600x400/FFD6E7/6E354B?text=Pink+Cake+Preview";
 
       if (src && src.trim()) {
-// ... existing code ... -->
+        currentImageBase64OrUrl = src.trim();
+        preview.src = currentImageBase64OrUrl;
+        clearBtn.classList.remove("hidden");
+      } else {
+        currentImageBase64OrUrl = "";
+        preview.src = placeholder;
+        clearBtn.classList.add("hidden");
+      }
+    }
+
     function resetAdminForm() {
       document.getElementById("editing-id").value = "";
       document.getElementById("sweet-form").reset();
@@ -642,7 +1025,189 @@
       document.getElementById("btn-cancel-edit").classList.add("hidden");
       setPreviewImage("");
     }
-// ... existing code ... -->
+
+    function startEditSweet(id) {
+      const target = sweetsData.find((item) => item.id === id);
+      if (!target) return;
+
+      document.getElementById("editing-id").value = target.id;
+      document.getElementById("sweet-name").value = target.name || "";
+      formSelectedCategories = [...getItemCategories(target)];
+      renderAdminCategorySelector();
+      document.getElementById("sweet-price").value = target.price ?? "";
+      document.getElementById("sweet-desc").value = target.description || "";
+      document.getElementById("sweet-image-url").value =
+        target.image && !target.image.startsWith("data:") ? target.image : "";
+      setPreviewImage(target.image || "");
+
+      document.getElementById("form-heading").innerHTML = `<span>✏️</span><span>แก้ไขข้อมูลเค้ก</span>`;
+      document.getElementById("submit-btn-text").textContent = "อัปเดตข้อมูลเค้ก";
+      document.getElementById("btn-cancel-edit").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function handleSaveSweet(e) {
+      e.preventDefault();
+
+      const editingId = document.getElementById("editing-id").value.trim();
+      const name = document.getElementById("sweet-name").value.trim();
+      const pendingInputCat = document.getElementById("sweet-category-input").value.trim();
+      if (pendingInputCat && !formSelectedCategories.includes(pendingInputCat)) {
+        formSelectedCategories.push(pendingInputCat);
+        if (!customCreatedCategories.includes(pendingInputCat)) {
+          customCreatedCategories.push(pendingInputCat);
+        }
+        document.getElementById("sweet-category-input").value = "";
+      }
+
+      const price = parseFloat(document.getElementById("sweet-price").value);
+      const description = document.getElementById("sweet-desc").value.trim();
+      const urlInput = document.getElementById("sweet-image-url").value.trim();
+      const finalImage = currentImageBase64OrUrl || urlInput || "";
+
+      if (!name || formSelectedCategories.length === 0 || Number.isNaN(price) || price < 0) {
+        showToast("กรุณากรอกชื่อเค้ก เลือกอย่างน้อย 1 หมวดหมู่ และราคาให้ครบถ้วนค่ะ", "error");
+        return;
+      }
+
+      const btn = document.getElementById("btn-submit-sweet");
+      btn.disabled = true;
+      btn.classList.add("opacity-70");
+
+      const payload = {
+        name,
+        categories: [...formSelectedCategories],
+        category: formSelectedCategories[0],
+        price,
+        description,
+        image: finalImage,
+        updatedAt: Date.now()
+      };
+
+      try {
+        if (isCloudReady && currentUser) {
+          if (editingId && !editingId.startsWith("sample-")) {
+            const docRef = doc(db, "artifacts", appId, "public", "data", "sweets_catalog", editingId);
+            await updateDoc(docRef, payload);
+            showToast("อัปเดตเค้กใน Firebase เรียบร้อยแล้ว!");
+          } else {
+            await addDoc(getPublicSweetsCollection(), {
+              ...payload,
+              createdAt: Date.now(),
+              createdBy: currentUser.uid
+            });
+            showToast("เพิ่มเค้กใหม่ลง Firebase เรียบร้อยแล้ว!");
+          }
+        } else {
+          if (editingId) {
+            sweetsData = sweetsData.map((s) => (s.id === editingId ? { ...s, ...payload } : s));
+            showToast("อัปเดตรายการเค้กแล้ว!");
+          } else {
+            sweetsData.unshift({
+              id: "local-" + Date.now(),
+              ...payload,
+              createdAt: Date.now()
+            });
+            showToast("เพิ่มเค้กใหม่แล้ว!");
+          }
+          renderAll();
+        }
+        resetAdminForm();
+      } catch (err) {
+        console.error("Save error:", err);
+        showToast("บันทึกไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Firestore ใน Firebase Console ค่ะ", "error");
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("opacity-70");
+      }
+    }
+
+    function openDeleteModal(id) {
+      const target = sweetsData.find((s) => s.id === id);
+      if (!target) return;
+      pendingDeleteId = id;
+      document.getElementById("delete-item-label").textContent = `"${target.name}" (ราคา ${formatPriceNumber(target.price)} BAHT)`;
+      const modal = document.getElementById("delete-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      const modal = document.getElementById("delete-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function confirmDeleteSweet() {
+      if (!pendingDeleteId) return;
+      const idToDelete = pendingDeleteId;
+      closeDeleteModal();
+
+      try {
+        if (isCloudReady && currentUser && !idToDelete.startsWith("sample-") && !idToDelete.startsWith("local-")) {
+          const docRef = doc(db, "artifacts", appId, "public", "data", "sweets_catalog", idToDelete);
+          await deleteDoc(docRef);
+          showToast("ลบเค้กออกจาก Firebase แล้ว");
+        } else {
+          sweetsData = sweetsData.filter((s) => s.id !== idToDelete);
+          renderAll();
+          showToast("ลบรายการเค้กแล้ว");
+        }
+        if (document.getElementById("editing-id").value === idToDelete) {
+          resetAdminForm();
+        }
+      } catch (err) {
+        console.error("Delete error:", err);
+        showToast("เกิดข้อผิดพลาดในการลบข้อมูล", "error");
+      }
+    }
+
+    async function seedSampleSweets() {
+      try {
+        if (isCloudReady && currentUser) {
+          const colRef = getPublicSweetsCollection();
+          for (const item of SAMPLE_SWEETS) {
+            const { id, ...cleanItem } = item;
+            await addDoc(colRef, {
+              ...cleanItem,
+              createdAt: Date.now(),
+              createdBy: currentUser.uid
+            });
+          }
+          showToast("เติมเค้กตัวอย่างลง Firebase เรียบร้อย!");
+        } else {
+          SAMPLE_SWEETS.forEach((item, idx) => {
+            sweetsData.unshift({ ...item, id: "local-" + Date.now() + "-" + idx, createdAt: Date.now() });
+          });
+          renderAll();
+          showToast("เติมเค้กตัวอย่างเรียบร้อย!");
+        }
+      } catch (err) {
+        console.error("Seed error:", err);
+        showToast("ไม่สามารถเติมตัวอย่างลงฐานข้อมูลได้", "error");
+      }
+    }
+
+    function switchMode(mode) {
+      const shopSection = document.getElementById("shop-section");
+      const adminSection = document.getElementById("admin-section");
+      const btnShop = document.getElementById("btn-shop-view");
+      const btnAdmin = document.getElementById("btn-admin-view");
+
+      if (mode === "admin") {
+        if (!adminUnlocked) {
+          const gate = document.getElementById("admin-gate-modal");
+          gate.classList.remove("hidden");
+          gate.classList.add("flex");
+          document.getElementById("admin-pin-error").classList.add("hidden");
+          const userInput = document.getElementById("admin-username-input");
+          const pinInput = document.getElementById("admin-pin-input");
+          userInput.value = "";
+          pinInput.value = "";
+          setTimeout(() => userInput.focus(), 80);
+          return;
+        }
         shopSection.classList.add("hidden");
         adminSection.classList.remove("hidden");
         btnAdmin.className =
@@ -658,4 +1223,92 @@
           "px-3.5 py-2 rounded-full text-xs font-bold transition flex items-center gap-1 bg-white text-berryDark border-2 border-pink-200 hover:bg-pink-100 active:scale-95";
       }
     }
-// ... existing code ... -->
+
+    document.getElementById("btn-shop-view").addEventListener("click", () => switchMode("shop"));
+    document.getElementById("btn-admin-view").addEventListener("click", () => switchMode("admin"));
+
+    document.getElementById("btn-cancel-pin").addEventListener("click", () => {
+      const gate = document.getElementById("admin-gate-modal");
+      gate.classList.add("hidden");
+      gate.classList.remove("flex");
+    });
+
+    function verifyAdminPin() {
+      const username = document.getElementById("admin-username-input").value.trim();
+      const pin = document.getElementById("admin-pin-input").value.trim();
+      if (username === "เจ้าเหมียว" && pin === "01082546") {
+        adminUnlocked = true;
+        const gate = document.getElementById("admin-gate-modal");
+        gate.classList.add("hidden");
+        gate.classList.remove("flex");
+        showToast("ยินดีต้อนรับแอดมิน เจ้าเหมียว 🐱");
+        switchMode("admin");
+      } else {
+        document.getElementById("admin-pin-error").classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("btn-submit-pin").addEventListener("click", verifyAdminPin);
+    document.getElementById("admin-username-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("admin-pin-input").focus();
+      }
+    });
+    document.getElementById("admin-pin-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") verifyAdminPin();
+    });
+
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderProductGrid();
+    });
+
+    document.getElementById("btn-add-category").addEventListener("click", addCustomCategoryFromInput);
+    document.getElementById("sweet-category-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addCustomCategoryFromInput();
+      }
+    });
+
+    document.getElementById("sweet-image-file").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        showToast("กำลังปรับขนาดรูปภาพ...", "info");
+        const base64 = await compressImageFile(file);
+        document.getElementById("sweet-image-url").value = "";
+        setPreviewImage(base64);
+        showToast("อัปโหลดรูปภาพเรียบร้อยแล้ว!");
+      } catch (err) {
+        console.error(err);
+        showToast("ไม่สามารถอ่านไฟล์รูปภาพได้", "error");
+      }
+    });
+
+    document.getElementById("sweet-image-url").addEventListener("input", (e) => {
+      const url = e.target.value.trim();
+      setPreviewImage(url);
+    });
+
+    document.getElementById("btn-clear-image").addEventListener("click", () => {
+      document.getElementById("sweet-image-file").value = "";
+      document.getElementById("sweet-image-url").value = "";
+      setPreviewImage("");
+    });
+
+    document.getElementById("sweet-form").addEventListener("submit", handleSaveSweet);
+    document.getElementById("btn-cancel-edit").addEventListener("click", resetAdminForm);
+    document.getElementById("btn-reset-form").addEventListener("click", resetAdminForm);
+    document.getElementById("btn-seed-samples").addEventListener("click", seedSampleSweets);
+
+    document.getElementById("btn-cancel-delete").addEventListener("click", closeDeleteModal);
+    document.getElementById("btn-confirm-delete").addEventListener("click", confirmDeleteSweet);
+
+    // แสดงข้อมูลทันทีตั้งแต่เปิดหน้า และเชื่อมต่อ Firebase ในพื้นหลัง
+    renderAll();
+    initCloudDatabase();
+  </script>
+</body>
+</html>
