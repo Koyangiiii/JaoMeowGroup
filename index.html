@@ -247,39 +247,10 @@
       </div>
 
       <!-- กล่องแจ้งเตือนและตั้งค่าการเชื่อมต่อฐานข้อมูลกลาง (เพื่อให้เครื่องอื่นมองเห็นข้อมูลตรงกัน) -->
-      <div id="firebase-config-banner" class="bg-amber-50/95 rounded-3xl p-4 border-2 border-amber-200 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <p class="text-xs font-bold text-cocoa">
-            ☁️ การซิงก์ข้อมูลข้ามเครื่อง (Firebase Firestore)
-          </p>
-          <button
-            id="btn-toggle-firebase-setup"
-            type="button"
-            class="px-3 py-1 rounded-xl bg-white hover:bg-pink-50 text-berryDark border border-pink-200 text-[11px] font-bold transition"
-          >
-            ⚙️ ตั้งค่า Firebase Config
-          </button>
-        </div>
-        <p class="text-[11px] text-cocoa/80 leading-relaxed">
-          หากเปิดหน้าเว็บนี้จากเครื่องอื่นแล้วไม่เห็นข้อมูลที่บันทึกไว้ แปลว่าโปรเจกต์ยังไม่ได้ใส่ <code class="bg-white px-1.5 py-0.5 rounded border border-pink-200">firebaseConfig</code> ของฐานข้อมูลกลางเดียวกัน กดปุ่ม <strong>ตั้งค่า Firebase Config</strong> ด้านขวาเพื่อวางค่า Config และกดบันทึกได้เลยค่ะ
+      <div id="firebase-config-banner" class="bg-pink-50/90 rounded-3xl px-4 py-3 border border-pink-200 flex flex-wrap items-center justify-between gap-2">
+        <p class="text-[11px] sm:text-xs text-cocoa/80">
+          ☁️ ระบบซิงก์ข้อมูลกลางของโปรเจกต์ <strong class="text-berryDark">jaomeowgroup</strong> ทำงานอัตโนมัติ เมื่อเปิดจากลิงก์/โฮสต์เดียวกันเครื่องอื่นจะเห็นข้อมูลตรงกันค่ะ
         </p>
-        <div id="firebase-config-panel" class="hidden space-y-2 pt-1">
-          <textarea
-            id="firebase-config-input"
-            rows="4"
-            placeholder='วาง JSON ของ firebaseConfig เช่น {"apiKey":"...","authDomain":"...","projectId":"..."}'
-            class="w-full px-3 py-2 rounded-2xl bg-white border border-pink-200 text-xs text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40 font-mono"
-          ></textarea>
-          <div class="flex justify-end gap-2">
-            <button
-              id="btn-save-firebase-config"
-              type="button"
-              class="px-4 py-1.5 rounded-xl bg-berry hover:bg-berryDark text-white text-xs font-bold transition"
-            >
-              🔌 เชื่อมต่อและบันทึก Config
-            </button>
-          </div>
-        </div>
       </div>
 
       <!-- แท็บย่อยภายในหน้าแอดมิน: แก้ไขหน้าเว็บ / จัดการกลุ่ม -->
@@ -749,6 +720,29 @@
     const appId = typeof __app_id !== "undefined" ? __app_id : "sweet-bakery-shop-01";
     const FIREBASE_CFG_STORAGE_KEY = "__sweet_group_firebase_cfg_v1__";
 
+    function parseFirebaseConfigInput(rawInput) {
+      const cleaned = String(rawInput || "")
+        .replace(/^\s*(?:export\s+)?(?:const|let|var)\s+firebaseConfig\s*=\s*/i, "")
+        .replace(/;\s*$/, "")
+        .trim();
+
+      if (!cleaned) {
+        throw new Error("Empty config");
+      }
+
+      try {
+        return JSON.parse(cleaned);
+      } catch (_) {
+        const objectLiteral = cleaned.startsWith("{") ? cleaned : `{${cleaned}}`;
+        const evaluator = new Function(`"use strict"; return (${objectLiteral});`);
+        const result = evaluator();
+        if (!result || typeof result !== "object" || Array.isArray(result)) {
+          throw new Error("Config must be an object");
+        }
+        return result;
+      }
+    }
+
     function loadCustomFirebaseConfig() {
       try {
         if (window.__SWEET_FIREBASE_CONFIG__ && typeof window.__SWEET_FIREBASE_CONFIG__ === "object") {
@@ -779,16 +773,19 @@
 
     function getEffectiveFirebaseConfig() {
       if (typeof __firebase_config !== "undefined") {
-        return typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
+        return typeof __firebase_config === "string" ? parseFirebaseConfigInput(__firebase_config) : __firebase_config;
       }
       const savedCfg = loadCustomFirebaseConfig();
       if (savedCfg && savedCfg.apiKey && savedCfg.projectId) {
         return savedCfg;
       }
       return {
-        apiKey: "demo-key",
-        authDomain: "demo.firebaseapp.com",
-        projectId: "demo-project"
+        apiKey: "AIzaSyBOU68Cy1RjXap7gn9BURhw7Q7788FhLmU",
+        authDomain: "jaomeowgroup.firebaseapp.com",
+        projectId: "jaomeowgroup",
+        storageBucket: "jaomeowgroup.firebasestorage.app",
+        messagingSenderId: "337156776074",
+        appId: "1:337156776074:web:4059b942cb9e414d6ccd73"
       };
     }
 
@@ -802,7 +799,7 @@
         badge.textContent = "☁️ เชื่อมต่อ Firebase แล้ว (ข้อมูลตรงกันทุกเครื่อง)";
       } else {
         badge.className = "px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200";
-        badge.textContent = "⚠️ โหมดเฉพาะเครื่องนี้ (ยังไม่ได้เชื่อม Firebase จริง)";
+        badge.textContent = "⚠️ กำลังเชื่อมต่อ Firebase...";
       }
     }
 
@@ -1086,7 +1083,6 @@
       return rawStr;
     }
 
-    // ตรวจสอบว่าค่าช่องราคาเป็นตัวเลขจริงหรือไม่ (ถ้าเป็นข้อความให้ซ่อนคำว่า "ราคา" และหน่วย "BAHT")
     function isNumericPrice(price) {
       if (price === null || price === undefined) return false;
       const rawStr = String(price).trim();
@@ -1978,43 +1974,6 @@
     document.getElementById("btn-admin-view").addEventListener("click", () => switchMode("admin"));
     document.getElementById("admin-subtab-site").addEventListener("click", () => switchAdminSubtab("site"));
     document.getElementById("admin-subtab-groups").addEventListener("click", () => switchAdminSubtab("groups"));
-
-    document.getElementById("btn-toggle-firebase-setup").addEventListener("click", () => {
-      const panel = document.getElementById("firebase-config-panel");
-      const ta = document.getElementById("firebase-config-input");
-      panel.classList.toggle("hidden");
-      if (!panel.classList.contains("hidden") && !ta.value.trim()) {
-        const saved = loadCustomFirebaseConfig();
-        if (saved && saved.apiKey) {
-          ta.value = JSON.stringify(saved, null, 2);
-        }
-      }
-    });
-
-    document.getElementById("btn-save-firebase-config").addEventListener("click", async () => {
-      const raw = document.getElementById("firebase-config-input").value.trim();
-      if (!raw) {
-        showToast("กรุณาวางค่า firebaseConfig ก่อนกดเชื่อมต่อค่ะ", "error");
-        return;
-      }
-      try {
-        const normalized = raw.replace(/^\s*const\s+firebaseConfig\s*=\s*/i, "").replace(/;\s*$/, "");
-        const parsed = JSON.parse(normalized);
-        if (!parsed.apiKey || !parsed.projectId) {
-          showToast("รูปแบบ Config ต้องมี apiKey และ projectId ค่ะ", "error");
-          return;
-        }
-        persistCustomFirebaseConfig(parsed);
-        for (const existingApp of getApps()) {
-          await deleteApp(existingApp);
-        }
-        await initCloudDatabase();
-        showToast("เชื่อมต่อฐานข้อมูล Firebase สำเร็จแล้วค่ะ!");
-      } catch (err) {
-        console.error("Invalid firebaseConfig JSON:", err);
-        showToast("รูปแบบ JSON ของ firebaseConfig ไม่ถูกต้อง ลองตรวจสอบเครื่องหมายคำพูดอีกครั้งค่ะ", "error");
-      }
-    });
 
     document.getElementById("btn-cancel-pin").addEventListener("click", () => {
       const gate = document.getElementById("admin-gate-modal");
