@@ -931,6 +931,71 @@
       return normalizeCategories(item?.categories, item?.category);
     }
 
+    // แปลงลิงก์รูปภาพ (รองรับลิงก์แชร์ Google Drive อัตโนมัติ)
+    function normalizeImageUrl(rawUrl) {
+      const url = String(rawUrl ?? "").trim();
+      if (!url) return "";
+      const driveMatch =
+        url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i) ||
+        url.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/i) ||
+        url.match(/drive\.google\.com\/uc\?(?:export=view&)?id=([a-zA-Z0-9_-]+)/i);
+      if (driveMatch && driveMatch[1]) {
+        return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
+      }
+      return url;
+    }
+
+    // ย่อขนาดและบีบอัดรูปภาพที่อัปโหลดจากเครื่องให้ไม่เกินขีดจำกัด 1MB ของ Firebase Firestore
+    function compressImageFile(file, maxDimension = 900, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("อ่านไฟล์รูปภาพไม่สำเร็จ"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => resolve(String(reader.result || ""));
+          img.onload = () => {
+            try {
+              let { width, height } = img;
+              if (width > maxDimension || height > maxDimension) {
+                if (width >= height) {
+                  height = Math.round((height * maxDimension) / width);
+                  width = maxDimension;
+                } else {
+                  width = Math.round((width * maxDimension) / height);
+                  height = maxDimension;
+                }
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext("2d");
+              if (!ctx) {
+                resolve(String(reader.result || ""));
+                return;
+              }
+              ctx.drawImage(img, 0, 0, width, height);
+              const isPng = file.type === "image/png";
+              let output = isPng
+                ? canvas.toDataURL("image/png")
+                : canvas.toDataURL("image/jpeg", quality);
+              // ถ้าไฟล์ PNG ยังใหญ่เกิน 750KB ให้แปลงเป็น WebP/JPEG เพื่อไม่ให้เกินลิมิต Firestore
+              if (output.length > 750000) {
+                output = canvas.toDataURL("image/webp", 0.8);
+              }
+              if (output.length > 750000) {
+                output = canvas.toDataURL("image/jpeg", 0.75);
+              }
+              resolve(output);
+            } catch (_) {
+              resolve(String(reader.result || ""));
+            }
+          };
+          img.src = String(reader.result || "");
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     function setSyncBadge(text, mode = "ok") {
       const badge = document.getElementById("sync-status-badge");
       if (!badge) return;
@@ -1449,7 +1514,7 @@
 
       grid.innerHTML = pageItems
         .map((item) => {
-          const imgSrc = item.image && item.image.trim() ? item.image.trim() : fallbackImg;
+          const imgSrc = item.image && item.image.trim() ? normalizeImageUrl(item.image) : fallbackImg;
           const cats = getItemCategories(item);
           const categoryBadges = (cats.length > 0 ? cats : ["กลุ่มทั่วไป"])
             .map(
@@ -1561,7 +1626,7 @@
 
       grid.innerHTML = itemsWithSample
         .map((item) => {
-          const imgSrc = item.image && item.image.trim() ? item.image.trim() : fallbackImg;
+          const imgSrc = item.image && item.image.trim() ? normalizeImageUrl(item.image) : fallbackImg;
           const rawUrl = String(item.sampleUrl || "").trim();
           const safeUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
           return `
@@ -1608,7 +1673,7 @@
       listEl.innerHTML = sweetsData
         .map((item) => {
           const cats = getItemCategories(item);
-          const imgSrc = item.image && item.image.trim() ? item.image.trim() : fallbackImg;
+          const imgSrc = item.image && item.image.trim() ? normalizeImageUrl(item.image) : fallbackImg;
           const priceDisplay = isNumericPrice(item.price)
             ? `${formatPriceNumber(item.price)} ${siteTexts.currencyLabel || "BAHT"}`
             : formatPriceNumber(item.price);
@@ -1650,8 +1715,8 @@
           document.getElementById("sweet-name").value = target.name || "";
           document.getElementById("sweet-price").value = target.price ?? "";
           document.getElementById("sweet-sample-url").value = target.sampleUrl || "";
-          document.getElementById("sweet-image").value = target.image && !target.image.startsWith("data:") ? target.image : "";
-          document.getElementById("sweet-image-preview").src = target.image || fallbackImg;
+          document.getElementById("sweet-image").value = target.image || "";
+          document.getElementById("sweet-image-preview").src = normalizeImageUrl(target.image) || fallbackImg;
           document.getElementById("sweet-image-filename").textContent = target.image?.startsWith("data:") ? "รูปภาพที่อัปโหลดไว้" : "ใช้ลิงก์หรือรูปเดิม";
           document.getElementById("form-title").innerHTML = `<span>✏️</span><span>แก้ไขรูปปกกลุ่ม</span>`;
           document.getElementById("btn-save-sweet-text").textContent = "บันทึกการแก้ไข";
@@ -1941,40 +2006,34 @@
         currentPage = 1;
         renderProducts();
       });
-
-      document.getElementById("btn-add-category")?.addEventListener("click", async () => {
-        const input = document.getElementById("new-category-input");
-        const val = String(input?.value || "").trim();
-        if (!val) return;
-        hiddenCategories = hiddenCategories.filter((c) => c !== val);
-        if (!DEFAULT_CATEGORIES.includes(val) && !customCreatedCategories.includes(val)) {
-          customCreatedCategories.push(val);
-        }
-        await persistSiteConfigToCloud();
-        input.value = "";
-        const checked = getCheckedCategoriesFromForm();
-        renderCategoryCheckboxes([...checked, val]);
-        renderCategoryTabs();
-        showToast(`เพิ่มหมวดหมู่ "${val}" แล้วค่ะ`);
-      });
-
-      document.getElementById("sweet-image-file")?.addEventListener("change", (e) => {
+      document.getElementById("sweet-image-file")?.addEventListener("change", async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        document.getElementById("sweet-image-filename").textContent = file.name;
-        const reader = new FileReader();
-        reader.onload = () => {
-          const dataUrl = String(reader.result || "");
-          document.getElementById("sweet-image-preview").src = dataUrl;
-          document.getElementById("sweet-image").value = dataUrl;
-        };
-        reader.readAsDataURL(file);
+        document.getElementById("sweet-image-filename").textContent = `กำลังเตรียมรูป: ${file.name}...`;
+        try {
+          const compressedDataUrl = await compressImageFile(file, 900, 0.82);
+          document.getElementById("sweet-image-preview").src = compressedDataUrl;
+          document.getElementById("sweet-image").value = compressedDataUrl;
+          document.getElementById("sweet-image-filename").textContent = `${file.name} (พร้อมบันทึก)`;
+        } catch (err) {
+          console.error("Image compress error:", err);
+          document.getElementById("sweet-image-filename").textContent = "โหลดรูปไม่สำเร็จ";
+          showToast("ไม่สามารถอ่านไฟล์รูปภาพนี้ได้ค่ะ", "error");
+        }
       });
 
       document.getElementById("sweet-image")?.addEventListener("input", (e) => {
-        const val = String(e.target.value || "").trim();
+        const val = normalizeImageUrl(e.target.value);
         if (val) {
           document.getElementById("sweet-image-preview").src = val;
+        }
+      });
+
+      document.getElementById("sweet-image-preview")?.addEventListener("error", (e) => {
+        const imgEl = e.target;
+        const fallback = "https://placehold.co/600x400/FFEBF2/5A3E4A?text=โหลดรูปไม่สำเร็จ";
+        if (imgEl && imgEl.src !== fallback) {
+          imgEl.src = fallback;
         }
       });
 
@@ -1987,11 +2046,17 @@
         const name = document.getElementById("sweet-name").value.trim();
         const priceRaw = document.getElementById("sweet-price").value.trim();
         const sampleUrl = document.getElementById("sweet-sample-url").value.trim();
-        const image = document.getElementById("sweet-image").value.trim() || "https://placehold.co/600x600/FFEBF2/5A3E4A?text=Group+Cover";
+        const rawImageInput = document.getElementById("sweet-image").value.trim();
+        const image = normalizeImageUrl(rawImageInput) || "https://placehold.co/600x600/FFEBF2/5A3E4A?text=Group+Cover";
         const categories = getCheckedCategoriesFromForm();
 
         if (!name) {
           showToast("กรุณากรอกชื่อกลุ่มค่ะ", "error");
+          return;
+        }
+
+        if (image.length > 950000) {
+          showToast("ขนาดไฟล์รูปใหญ่เกินไป กรุณาเลือกรูปใหม่หรือใช้ลิงก์รูปภาพค่ะ", "error");
           return;
         }
 
