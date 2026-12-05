@@ -56,7 +56,6 @@
       background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 28px 28px;
       background-position: 0 0, 0 0, 0 0, 0 0, 14px 14px;
     }
-    /* ซ่อน scrollbar ของแถบหมวดหมู่บนมือถือแต่ยังเลื่อนได้ */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -189,14 +188,14 @@
           <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm pointer-events-none">🌸</span>
         </div>
 
-        <!-- แถบหมวดหมู่ที่สร้างอัตโนมัติ (มีแท็บทั้งหมดแสดงทุกรูปที่แอดมินใส่) -->
+        <!-- แถบหมวดหมู่ที่สร้างอัตโนมัติ -->
         <div id="category-tabs" class="relative z-20 flex items-center gap-2 overflow-x-auto no-scrollbar py-1"></div>
       </div>
 
       <!-- กริดแสดงรูปปกกลุ่ม ราคา และลิงก์ตัวอย่างแต่ละกลุ่ม -->
       <div id="product-grid" class="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-4 md:gap-5"></div>
 
-      <!-- แถบเปลี่ยนหน้า (แสดงอัตโนมัติเมื่อมีรูปเกิน 12 รูป เพื่อไม่ให้หน้ายาวเกินไป) -->
+      <!-- แถบเปลี่ยนหน้า (แสดงอัตโนมัติเมื่อมีรูปเกิน 12 รูป) -->
       <div id="pagination-bar" class="hidden flex-wrap items-center justify-center gap-1.5 pt-1"></div>
 
       <!-- กรณีไม่พบกลุ่ม -->
@@ -206,7 +205,7 @@
         <p class="text-xs text-cocoa/65 mt-1">ลองเปลี่ยนหมวดหมู่ หรือเข้าไปเพิ่มรูปปกกลุ่มใหม่ได้ที่ระบบแอดมินค่ะ</p>
       </div>
 
-      <!-- ส่วนแสดงช่องทางการติดต่อ (แสดงเมื่อมีรายการช่องทางติดต่อ) -->
+      <!-- ส่วนแสดงช่องทางการติดต่อ -->
       <div id="contact-channels-section" class="hidden bg-white/90 backdrop-blur-xs rounded-3xl sm:rounded-[28px] p-4 sm:p-6 border border-[#F7D9E4] shadow-card space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -279,7 +278,7 @@
       <!-- กล่องแจ้งเตือนการเชื่อมต่อฐานข้อมูลกลาง -->
       <div id="firebase-config-banner" class="bg-[#FFF2F6] rounded-3xl px-4 py-3 border border-[#F7D9E4] flex flex-wrap items-center justify-between gap-2">
         <p class="text-[11px] sm:text-xs text-cocoa/80">
-          ☁️ ระบบซิงก์ข้อมูลกลางของโปรเจกต์ <strong class="text-berryDark">jaomeowgroup</strong> ทำงานอัตโนมัติ เมื่อเปิดจากลิงก์/โฮสต์เดียวกันเครื่องอื่นจะเห็นข้อมูลตรงกันค่ะ
+          ☁️ ระบบซิงก์ข้อมูลกลางของโปรเจกต์ <strong class="text-berryDark">jaomeowgroup</strong> ทำงานอัตโนมัติ (ดึงข้อมูลจากโปรเจกต์ให้ครบทุกชุดค่ะ)
         </p>
       </div>
 
@@ -321,6 +320,7 @@
 
           <form id="sweet-form" class="space-y-3.5">
             <input type="hidden" id="sweet-id" />
+            <input type="hidden" id="sweet-collection-path" />
 
             <!-- ชื่อกลุ่ม -->
             <div>
@@ -334,7 +334,7 @@
               />
             </div>
 
-            <!-- หมวดหมู่กลุ่ม (เลือกได้หลายหมวด + พิมพ์เพิ่มหมวดใหม่ได้) -->
+            <!-- หมวดหมู่กลุ่ม -->
             <div>
               <div class="flex items-center justify-between mb-1">
                 <label class="block text-xs font-bold text-cocoa">หมวดหมู่กลุ่ม * (เลือกได้หลายหมวด)</label>
@@ -370,7 +370,7 @@
               />
             </div>
 
-            <!-- ลิงก์ตัวอย่างของกลุ่ม (ไม่บังคับ) -->
+            <!-- ลิงก์ตัวอย่างของกลุ่ม -->
             <div>
               <label for="sweet-sample-url" class="block text-xs font-bold text-cocoa mb-1">ลิงก์ตัวอย่างกลุ่ม (ถ้ามี)</label>
               <input
@@ -739,9 +739,12 @@
       appId: "1:337156776074:web:4059b942cb9e414d6ccd73"
     };
 
-    const appId = typeof __app_id !== "undefined" && __app_id
+    const primaryAppId = typeof __app_id !== "undefined" && __app_id
       ? __app_id
-      : firebaseConfig.projectId || "jaomeowgroup";
+      : "default-app-id";
+
+    // รองรับทั้ง appId หลักของสภาพแวดล้อมพรีวิวและชื่อโปรเจกต์ jaomeowgroup เพื่อไม่ให้ข้อมูลที่เคยบันทึกไว้ตกหล่น
+    const candidateAppIds = Array.from(new Set([primaryAppId, "default-app-id", "jaomeowgroup"]));
 
     // ข้อมูลผู้ดูแลระบบ
     const ADMIN_CREDENTIALS = {
@@ -751,7 +754,6 @@
 
     const ITEMS_PER_PAGE = 12;
 
-    // ข้อมูลตัวอย่างเริ่มต้น
     const SAMPLE_SWEETS = [
       {
         id: "sample-1",
@@ -803,6 +805,7 @@
 
     // สถานะแอปพลิเคชัน
     let sweetsData = [];
+    const sweetsByBucket = new Map();
     let selectedCategory = "ทั้งหมด";
     let searchQuery = "";
     let currentPage = 1;
@@ -810,6 +813,7 @@
     let currentView = "shop";
     let currentAdminTab = "sweets";
     let pendingDeleteId = null;
+    let pendingDeleteBucket = null;
     let pendingDeleteContactId = null;
     let siteTexts = { ...DEFAULT_SITE_TEXTS };
     let customCreatedCategories = [];
@@ -822,10 +826,8 @@
     let sweetsColRef = null;
     let configDocRef = null;
     let isCloudConnected = false;
-    let unsubscribeSweets = null;
-    let unsubscribeConfig = null;
+    let unsubscribers = [];
 
-    // ฟังก์ชันช่วยเหลือสำหรับอ่านและบันทึกค่าสำรองในเบราว์เซอร์อย่างปลอดภัย
     function readStorageFallback(key) {
       try {
         if (window.localStorage && window.localStorage.getItem(key)) {
@@ -885,7 +887,6 @@
       }, 2600);
     }
 
-    // ตรวจสอบว่าค่าในช่องราคาเป็นตัวเลขหรือไม่
     function isNumericPrice(price) {
       if (typeof price === "number") return Number.isFinite(price);
       const raw = String(price ?? "").trim();
@@ -1157,7 +1158,9 @@
         contactChannels,
         updatedAt: Date.now()
       };
-      writeStorageFallback(`jaomeow_site_config_${appId}`, JSON.stringify(payload));
+      for (const aid of candidateAppIds) {
+        writeStorageFallback(`jaomeow_site_config_${aid}`, JSON.stringify(payload));
+      }
       if (isCloudConnected && configDocRef) {
         try {
           await setDoc(configDocRef, payload, { merge: true });
@@ -1168,27 +1171,31 @@
     }
 
     function loadSavedSiteTexts() {
-      try {
-        const raw = readStorageFallback(`jaomeow_site_config_${appId}`);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === "object") {
-            if (parsed.siteTexts && typeof parsed.siteTexts === "object") {
-              siteTexts = { ...DEFAULT_SITE_TEXTS, ...parsed.siteTexts };
-            }
-            if (Array.isArray(parsed.customCategories)) {
-              customCreatedCategories = parsed.customCategories.map((c) => String(c).trim()).filter(Boolean);
-            }
-            if (typeof parsed.decorPngData === "string") {
-              decorPngData = parsed.decorPngData;
-            }
-            if (Array.isArray(parsed.contactChannels)) {
-              contactChannels = parsed.contactChannels;
+      for (const aid of candidateAppIds) {
+        try {
+          const raw = readStorageFallback(`jaomeow_site_config_${aid}`);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              if (parsed.siteTexts && typeof parsed.siteTexts === "object") {
+                siteTexts = { ...DEFAULT_SITE_TEXTS, ...parsed.siteTexts };
+              }
+              if (Array.isArray(parsed.customCategories)) {
+                customCreatedCategories = Array.from(
+                  new Set([...customCreatedCategories, ...parsed.customCategories.map((c) => String(c).trim()).filter(Boolean)])
+                );
+              }
+              if (typeof parsed.decorPngData === "string" && parsed.decorPngData) {
+                decorPngData = parsed.decorPngData;
+              }
+              if (Array.isArray(parsed.contactChannels) && parsed.contactChannels.length > 0) {
+                contactChannels = parsed.contactChannels;
+              }
             }
           }
+        } catch (err) {
+          console.error("Failed to load local config:", err);
         }
-      } catch (err) {
-        console.error("Failed to load local config:", err);
       }
       applySiteTextsToUI();
       fillSiteTextsForm();
@@ -1551,10 +1558,10 @@
                 </div>
               </div>
               <div class="flex flex-col sm:flex-row items-center gap-1.5 shrink-0">
-                <button type="button" data-edit-id="${escapeHtml(item.id)}" class="btn-edit-sweet px-3 py-1.5 rounded-xl bg-white hover:bg-[#FFF0F5] text-berryDark border border-[#F5CEDD] text-xs font-bold transition">
+                <button type="button" data-edit-id="${escapeHtml(item.id)}" data-bucket="${escapeHtml(item.bucket || primaryAppId)}" class="btn-edit-sweet px-3 py-1.5 rounded-xl bg-white hover:bg-[#FFF0F5] text-berryDark border border-[#F5CEDD] text-xs font-bold transition">
                   แก้ไข
                 </button>
-                <button type="button" data-del-id="${escapeHtml(item.id)}" class="btn-del-sweet px-3 py-1.5 rounded-xl bg-[#FFF0F5] hover:bg-[#FCE3EC] text-berryDark text-xs font-bold transition">
+                <button type="button" data-del-id="${escapeHtml(item.id)}" data-bucket="${escapeHtml(item.bucket || primaryAppId)}" class="btn-del-sweet px-3 py-1.5 rounded-xl bg-[#FFF0F5] hover:bg-[#FCE3EC] text-berryDark text-xs font-bold transition">
                   ลบ
                 </button>
               </div>
@@ -1566,10 +1573,12 @@
       listEl.querySelectorAll(".btn-edit-sweet").forEach((btn) => {
         btn.addEventListener("click", () => {
           const id = btn.getAttribute("data-edit-id");
-          const target = sweetsData.find((s) => s.id === id);
+          const bucket = btn.getAttribute("data-bucket") || primaryAppId;
+          const target = sweetsData.find((s) => s.id === id && (s.bucket || primaryAppId) === bucket) || sweetsData.find((s) => s.id === id);
           if (!target) return;
 
           document.getElementById("sweet-id").value = target.id;
+          document.getElementById("sweet-collection-path").value = target.bucket || primaryAppId;
           document.getElementById("sweet-name").value = target.name || "";
           document.getElementById("sweet-price").value = target.price ?? "";
           document.getElementById("sweet-sample-url").value = target.sampleUrl || "";
@@ -1587,9 +1596,11 @@
       listEl.querySelectorAll(".btn-del-sweet").forEach((btn) => {
         btn.addEventListener("click", () => {
           const id = btn.getAttribute("data-del-id");
-          const target = sweetsData.find((s) => s.id === id);
+          const bucket = btn.getAttribute("data-bucket") || primaryAppId;
+          const target = sweetsData.find((s) => s.id === id && (s.bucket || primaryAppId) === bucket) || sweetsData.find((s) => s.id === id);
           if (!target) return;
           pendingDeleteId = target.id;
+          pendingDeleteBucket = target.bucket || primaryAppId;
           pendingDeleteContactId = null;
           document.getElementById("delete-target-name").textContent = `รายการ: ${target.name}`;
           openModal("delete-confirm-modal");
@@ -1599,6 +1610,7 @@
 
     function resetSweetForm() {
       document.getElementById("sweet-id").value = "";
+      document.getElementById("sweet-collection-path").value = "";
       document.getElementById("sweet-form").reset();
       document.getElementById("sweet-image-preview").src = "https://placehold.co/600x400/FFEBF2/5A3E4A?text=Group+Cover";
       document.getElementById("sweet-image-filename").textContent = "ยังไม่ได้เลือกไฟล์";
@@ -1675,15 +1687,37 @@
       }
     }
 
-    // ==================== เชื่อมต่อ Firebase Firestore ====================
+    // ==================== เชื่อมต่อ Firebase Firestore (ดึงข้อมูลครบทุกชุดที่เคยบันทึก) ====================
+    function rebuildMergedSweets() {
+      const merged = [];
+      const seenDocIds = new Set();
+
+      for (const aid of candidateAppIds) {
+        const bucketList = sweetsByBucket.get(aid) || [];
+        for (const item of bucketList) {
+          if (seenDocIds.has(item.id)) continue;
+          seenDocIds.add(item.id);
+          merged.push(item);
+        }
+      }
+
+      merged.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      sweetsData = merged;
+
+      renderCategoryTabs();
+      renderProducts();
+      renderSamplesPage();
+      renderAdminSweetsList();
+    }
+
     function initFirebaseRealtime() {
       try {
         const app = initializeApp(firebaseConfig);
         db = getFirestore(app);
         auth = getAuth(app);
 
-        sweetsColRef = collection(db, "artifacts", appId, "public", "data", "sweets");
-        configDocRef = doc(db, "artifacts", appId, "public", "data", "siteConfig");
+        sweetsColRef = collection(db, "artifacts", primaryAppId, "public", "data", "sweets");
+        configDocRef = doc(db, "artifacts", primaryAppId, "public", "data", "siteConfig");
 
         signInAnonymously(auth).catch((err) => {
           console.warn("Anonymous auth warning:", err);
@@ -1703,90 +1737,91 @@
     }
 
     function subscribeCloudData() {
-      if (!sweetsColRef || !configDocRef) return;
+      unsubscribers.forEach((fn) => {
+        try { fn(); } catch (_) {}
+      });
+      unsubscribers = [];
 
-      if (unsubscribeSweets) unsubscribeSweets();
-      if (unsubscribeConfig) unsubscribeConfig();
+      candidateAppIds.forEach((aid) => {
+        const colRef = collection(db, "artifacts", aid, "public", "data", "sweets");
+        const unsubSweets = onSnapshot(
+          colRef,
+          (snapshot) => {
+            isCloudConnected = true;
+            setSyncBadge("☁️ เชื่อมต่อ Firebase แล้ว (เรียลไทม์)", "ok");
 
-      unsubscribeSweets = onSnapshot(
-        sweetsColRef,
-        (snapshot) => {
-          isCloudConnected = true;
-          setSyncBadge("☁️ เชื่อมต่อ Firebase แล้ว (เรียลไทม์)", "ok");
-
-          const docsList = [];
-          const seenIds = new Set();
-          snapshot.forEach((d) => {
-            if (seenIds.has(d.id)) return;
-            seenIds.add(d.id);
-            const data = d.data() || {};
-            docsList.push({
-              id: d.id,
-              name: data.name || "กลุ่มไม่มีชื่อ",
-              categories: normalizeCategories(data.categories, data.category),
-              category: normalizeCategories(data.categories, data.category)[0],
-              price: data.price ?? 0,
-              sampleUrl: data.sampleUrl || "",
-              image: data.image || "",
-              createdAt: data.createdAt || 0
+            const docsList = [];
+            snapshot.forEach((d) => {
+              const data = d.data() || {};
+              docsList.push({
+                id: d.id,
+                bucket: aid,
+                name: data.name || "กลุ่มไม่มีชื่อ",
+                categories: normalizeCategories(data.categories, data.category),
+                category: normalizeCategories(data.categories, data.category)[0],
+                price: data.price ?? 0,
+                sampleUrl: data.sampleUrl || "",
+                image: data.image || "",
+                createdAt: data.createdAt || 0
+              });
             });
-          });
 
-          docsList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          sweetsData = docsList;
+            sweetsByBucket.set(aid, docsList);
+            rebuildMergedSweets();
+          },
+          (err) => {
+            console.warn(`Sweets snapshot (${aid}) warning:`, err);
+            if (!isCloudConnected && sweetsData.length === 0) {
+              setSyncBadge("⚠️ ตรวจสอบกฎ Firestore", "warn");
+              sweetsData = [...SAMPLE_SWEETS];
+              renderCategoryTabs();
+              renderProducts();
+              renderAdminSweetsList();
+            }
+          }
+        );
+        unsubscribers.push(unsubSweets);
 
-          renderCategoryTabs();
-          renderProducts();
-          renderSamplesPage();
-          renderAdminSweetsList();
-        },
-        (err) => {
-          console.error("Sweets snapshot error:", err);
-          setSyncBadge("⚠️ ตรวจสอบกฎ Firestore", "warn");
-          if (sweetsData.length === 0) {
-            sweetsData = [...SAMPLE_SWEETS];
+        const cfgRef = doc(db, "artifacts", aid, "public", "data", "siteConfig");
+        const unsubCfg = onSnapshot(
+          cfgRef,
+          (snap) => {
+            if (!snap.exists()) return;
+            const data = snap.data() || {};
+            if (data.siteTexts && typeof data.siteTexts === "object") {
+              siteTexts = { ...DEFAULT_SITE_TEXTS, ...data.siteTexts };
+            }
+            if (Array.isArray(data.customCategories) && data.customCategories.length > 0) {
+              customCreatedCategories = Array.from(
+                new Set([...customCreatedCategories, ...data.customCategories.map((c) => String(c).trim()).filter(Boolean)])
+              );
+            }
+            if (typeof data.decorPngData === "string" && data.decorPngData) {
+              decorPngData = data.decorPngData;
+            }
+            if (Array.isArray(data.contactChannels) && data.contactChannels.length > 0) {
+              contactChannels = data.contactChannels;
+            }
+            writeStorageFallback(`jaomeow_site_config_${aid}`, JSON.stringify({
+              siteTexts,
+              customCategories: customCreatedCategories,
+              decorPngData,
+              contactChannels
+            }));
+            applySiteTextsToUI();
+            fillSiteTextsForm();
+            applyDecorPngToUI();
+            renderContactChannels();
             renderCategoryTabs();
             renderProducts();
             renderAdminSweetsList();
+          },
+          (err) => {
+            console.warn(`Config snapshot (${aid}) warning:`, err);
           }
-        }
-      );
-
-      unsubscribeConfig = onSnapshot(
-        configDocRef,
-        (snap) => {
-          if (!snap.exists()) return;
-          const data = snap.data() || {};
-          if (data.siteTexts && typeof data.siteTexts === "object") {
-            siteTexts = { ...DEFAULT_SITE_TEXTS, ...data.siteTexts };
-          }
-          if (Array.isArray(data.customCategories)) {
-            customCreatedCategories = data.customCategories.map((c) => String(c).trim()).filter(Boolean);
-          }
-          if (typeof data.decorPngData === "string") {
-            decorPngData = data.decorPngData;
-          }
-          if (Array.isArray(data.contactChannels)) {
-            contactChannels = data.contactChannels;
-          }
-          writeStorageFallback(`jaomeow_site_config_${appId}`, JSON.stringify({
-            siteTexts,
-            customCategories: customCreatedCategories,
-            decorPngData,
-            contactChannels
-          }));
-          applySiteTextsToUI();
-          fillSiteTextsForm();
-          applyDecorPngToUI();
-          renderContactChannels();
-          renderCategoryTabs();
-          renderProducts();
-          renderAdminSweetsList();
-        },
-        (err) => {
-          console.warn("Config snapshot warning:", err);
-        }
-      );
+        );
+        unsubscribers.push(unsubCfg);
+      });
     }
 
     // ==================== ผูก Event Listeners ====================
@@ -1889,6 +1924,7 @@
       document.getElementById("sweet-form")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const id = document.getElementById("sweet-id").value.trim();
+        const targetBucket = document.getElementById("sweet-collection-path").value.trim() || primaryAppId;
         const name = document.getElementById("sweet-name").value.trim();
         const priceRaw = document.getElementById("sweet-price").value.trim();
         const sampleUrl = document.getElementById("sweet-sample-url").value.trim();
@@ -1913,8 +1949,9 @@
 
         try {
           if (id) {
-            if (isCloudConnected && sweetsColRef) {
-              await setDoc(doc(sweetsColRef, id), payload, { merge: true });
+            if (isCloudConnected && db) {
+              const targetCol = collection(db, "artifacts", targetBucket, "public", "data", "sweets");
+              await setDoc(doc(targetCol, id), payload, { merge: true });
             } else {
               sweetsData = sweetsData.map((s) => (s.id === id ? { ...s, ...payload } : s));
               renderCategoryTabs();
@@ -1943,6 +1980,7 @@
 
       document.getElementById("btn-cancel-delete")?.addEventListener("click", () => {
         pendingDeleteId = null;
+        pendingDeleteBucket = null;
         pendingDeleteContactId = null;
         closeModal("delete-confirm-modal");
       });
@@ -1961,12 +1999,15 @@
 
         if (!pendingDeleteId) return;
         const targetId = pendingDeleteId;
+        const targetBucket = pendingDeleteBucket || primaryAppId;
         pendingDeleteId = null;
+        pendingDeleteBucket = null;
         closeModal("delete-confirm-modal");
 
         try {
-          if (isCloudConnected && sweetsColRef) {
-            await deleteDoc(doc(sweetsColRef, targetId));
+          if (isCloudConnected && db) {
+            const targetCol = collection(db, "artifacts", targetBucket, "public", "data", "sweets");
+            await deleteDoc(doc(targetCol, targetId));
           } else {
             sweetsData = sweetsData.filter((s) => s.id !== targetId);
             renderCategoryTabs();
