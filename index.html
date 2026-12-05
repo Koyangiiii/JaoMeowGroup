@@ -126,6 +126,15 @@
         </button>
 
         <button
+          id="btn-jump-contact"
+          type="button"
+          class="hidden px-3 sm:px-3.5 py-2 rounded-full text-xs font-bold transition items-center gap-1 bg-white text-berryDark border-2 border-pink-200 hover:bg-pink-100 active:scale-95"
+        >
+          <span>💌</span>
+          <span>ติดต่อ</span>
+        </button>
+
+        <button
           id="btn-admin-view"
           type="button"
           class="px-3 sm:px-3.5 py-2 rounded-full text-xs font-bold transition flex items-center gap-1 bg-white text-berryDark border-2 border-pink-200 hover:bg-pink-100 active:scale-95"
@@ -186,11 +195,30 @@
       <!-- กริดแสดงรูปปกกลุ่ม ราคา และลิงก์ตัวอย่างแต่ละกลุ่ม แบ่งเป็น 2 ฝั่ง -->
       <div id="product-grid" class="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-4 md:gap-5"></div>
 
+      <!-- แถบเปลี่ยนหน้า (แสดงอัตโนมัติเมื่อมีรูปเกิน 12 รูป เพื่อไม่ให้หน้ายาวเกินไป) -->
+      <div id="pagination-bar" class="hidden flex-wrap items-center justify-center gap-1.5 pt-1"></div>
+
       <!-- กรณีไม่พบกลุ่ม -->
       <div id="empty-state" class="hidden text-center py-12 px-4 bg-white/85 rounded-3xl border-2 border-dashed border-pink-200">
         <div class="text-4xl mb-2">🧁</div>
         <h3 class="text-sm sm:text-base font-bold text-cocoa">ยังไม่มีรูปปกกลุ่มในหมวดนี้</h3>
         <p class="text-xs text-cocoa/65 mt-1">ลองเปลี่ยนหมวดหมู่ หรือเข้าไปเพิ่มรูปปกกลุ่มใหม่ได้ที่ระบบแอดมินค่ะ</p>
+      </div>
+
+      <!-- ส่วนแสดงช่องทางการติดต่อ (แสดงเมื่อมีรายการช่องทางติดต่อ) -->
+      <div id="contact-channels-section" class="hidden bg-white/95 rounded-3xl sm:rounded-[28px] p-4 sm:p-6 border-2 border-pink-200 shadow-card space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-pink-100 text-berryDark text-[10px] sm:text-xs font-bold border border-pink-200">
+              💌 CONTACT US
+            </span>
+            <h3 id="site-contact-heading" class="text-sm sm:text-lg font-bold text-cocoa mt-1">
+              ช่องทางการติดต่อ &amp; สอบถามเพิ่มเติม ♡
+            </h3>
+          </div>
+          <span class="text-2xl select-none">🐱</span>
+        </div>
+        <div id="public-contact-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
       </div>
     </section>
 
@@ -353,6 +381,10 @@
             <label for="cfg-samples-desc" class="block text-[11px] font-semibold text-cocoa mb-1">คำอธิบายหน้า “ตัวอย่างกลุ่ม”</label>
             <input id="cfg-samples-desc" type="text" class="w-full px-3 py-2 rounded-xl bg-cream border border-pink-200 text-xs text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40" />
           </div>
+          <div class="sm:col-span-2 lg:col-span-3">
+            <label for="cfg-contact-heading" class="block text-[11px] font-semibold text-cocoa mb-1">หัวข้อส่วน “ช่องทางการติดต่อ”</label>
+            <input id="cfg-contact-heading" type="text" class="w-full px-3 py-2 rounded-xl bg-cream border border-pink-200 text-xs text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40" />
+          </div>
         </div>
 
         <div class="pt-1 flex justify-end">
@@ -364,6 +396,82 @@
             <span>💾</span>
             <span>บันทึกข้อความหน้าเว็บทั้งหมด</span>
           </button>
+        </div>
+
+        <!-- โซนจัดการช่องทางการติดต่อ (เพิ่ม/แก้ไข/ลบเองได้) -->
+        <div class="p-3.5 sm:p-4 rounded-2xl bg-pink-50/95 border-2 border-pink-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-xs sm:text-sm font-bold text-berryDark flex items-center gap-1.5">
+                <span>💌</span>
+                <span>จัดการช่องทางการติดต่อ (เพิ่มเองได้ไม่จำกัด)</span>
+              </h4>
+              <p class="text-[11px] text-cocoa/65">เพิ่ม LINE, Facebook, Instagram, TikTok หรือลิงก์ติดต่ออื่นๆ เพื่อแสดงบนหน้าหลัก</p>
+            </div>
+            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white text-berryDark border border-pink-200">
+              ซิงก์ขึ้น Firebase อัตโนมัติ
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-white p-3 rounded-2xl border border-pink-200">
+            <input type="hidden" id="contact-edit-index" value="-1" />
+            <div class="sm:col-span-2">
+              <label for="contact-icon-input" class="block text-[10px] font-semibold text-cocoa mb-1">ไอคอน</label>
+              <input
+                id="contact-icon-input"
+                type="text"
+                placeholder="💬"
+                value="💬"
+                class="w-full px-2.5 py-2 rounded-xl bg-cream border border-pink-200 text-xs text-center text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40"
+              />
+            </div>
+            <div class="sm:col-span-3">
+              <label for="contact-platform-input" class="block text-[10px] font-semibold text-cocoa mb-1">ชื่อช่องทาง *</label>
+              <input
+                id="contact-platform-input"
+                type="text"
+                placeholder="เช่น LINE, Facebook"
+                class="w-full px-3 py-2 rounded-xl bg-cream border border-pink-200 text-xs text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40"
+              />
+            </div>
+            <div class="sm:col-span-3">
+              <label for="contact-label-input" class="block text-[10px] font-semibold text-cocoa mb-1">ไอดี / ข้อความแสดง *</label>
+              <input
+                id="contact-label-input"
+                type="text"
+                placeholder="เช่น @jaomeow หรือ ทักแชตเลย"
+                class="w-full px-3 py-2 rounded-xl bg-cream border border-pink-200 text-xs text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40"
+              />
+            </div>
+            <div class="sm:col-span-4">
+              <label for="contact-url-input" class="block text-[10px] font-semibold text-cocoa mb-1">ลิงก์ติดต่อ (ถ้ามี)</label>
+              <input
+                id="contact-url-input"
+                type="url"
+                placeholder="https://line.me/..."
+                class="w-full px-3 py-2 rounded-xl bg-cream border border-pink-200 text-xs text-cocoa focus:outline-none focus:ring-2 focus:ring-berry/40"
+              />
+            </div>
+            <div class="sm:col-span-12 flex justify-end gap-2 pt-1">
+              <button
+                id="btn-cancel-contact-edit"
+                type="button"
+                class="hidden px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-cocoa text-xs font-semibold transition"
+              >
+                ยกเลิก
+              </button>
+              <button
+                id="btn-save-contact-item"
+                type="button"
+                class="px-4 py-2 rounded-xl bg-berry hover:bg-berryDark text-white text-xs font-bold shadow-xs transition active:scale-95 flex items-center gap-1"
+              >
+                <span>➕</span>
+                <span id="btn-save-contact-text">เพิ่มช่องทางการติดต่อ</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="admin-contact-list" class="space-y-2"></div>
         </div>
 
         <!-- โซนใส่รูป PNG แต่งรูปเดียวในหน้าแก้ไขหน้าเว็บ -->
@@ -610,7 +718,7 @@
             </button>
           </div>
 
-          <div id="admin-item-list" class="space-y-2.5"></div>
+          <div id="admin-item-list" class="space-y-2.5 max-h-[68vh] overflow-y-auto pr-1"></div>
         </div>
       </div>
     </section>
@@ -843,6 +951,8 @@
     let sweetsData = [...SAMPLE_SWEETS];
     let selectedCategory = "ทั้งหมด";
     let searchQuery = "";
+    let currentPage = 1;
+    const ITEMS_PER_PAGE = 12;
     let formSelectedCategories = [];
     let customCreatedCategories = [];
     let removedDefaultCategories = [];
@@ -856,6 +966,7 @@
     const MEMORY_STORAGE_KEY = "__sweet_group_cover_memory_v1__";
     const DECO_PNG_STORAGE_KEY = "__sweet_group_cover_deco_png_v1__";
     const SITE_TEXTS_STORAGE_KEY = "__sweet_group_site_texts_v1__";
+    const CONTACTS_STORAGE_KEY = "__sweet_group_contacts_v1__";
 
     const DEFAULT_SITE_TEXTS = {
       pageTitle: "JaoMeowGroup",
@@ -872,10 +983,12 @@
       allTabText: "ทั้งหมด",
       footerText: "🧁 JaoMeowGroup — คลังรูปปกกลุ่ม & ราคาแต่ละกลุ่ม ธีมขนมชมพูแบบเรียลไทม์ ♡",
       samplesHeading: "รวมตัวอย่างกลุ่ม & ลิงก์เข้าชมตัวอย่าง ♡",
-      samplesDesc: "ดูภาพตัวอย่าง บรรยากาศกลุ่ม และกดเปิดลิงก์ตัวอย่างแต่ละรายการได้ทันทีค่ะ"
+      samplesDesc: "ดูภาพตัวอย่าง บรรยากาศกลุ่ม และกดเปิดลิงก์ตัวอย่างแต่ละรายการได้ทันทีค่ะ",
+      contactHeading: "ช่องทางการติดต่อ & สอบถามเพิ่มเติม ♡"
     };
 
     let siteTexts = { ...DEFAULT_SITE_TEXTS };
+    let contactChannels = [];
 
     function loadSavedSiteTexts() {
       try {
@@ -921,6 +1034,7 @@
       setElText("site-footer-text", siteTexts.footerText);
       setElText("samples-page-heading", siteTexts.samplesHeading);
       setElText("samples-page-desc", siteTexts.samplesDesc);
+      setElText("site-contact-heading", siteTexts.contactHeading || DEFAULT_SITE_TEXTS.contactHeading);
 
       const searchEl = document.getElementById("search-input");
       if (searchEl) searchEl.placeholder = siteTexts.searchPlaceholder;
@@ -940,7 +1054,8 @@
         "cfg-all-tab-text": siteTexts.allTabText,
         "cfg-footer-text": siteTexts.footerText,
         "cfg-samples-heading": siteTexts.samplesHeading,
-        "cfg-samples-desc": siteTexts.samplesDesc
+        "cfg-samples-desc": siteTexts.samplesDesc,
+        "cfg-contact-heading": siteTexts.contactHeading || DEFAULT_SITE_TEXTS.contactHeading
       };
       Object.entries(mapInputs).forEach(([id, val]) => {
         const inp = document.getElementById(id);
@@ -949,6 +1064,187 @@
     }
 
     siteTexts = loadSavedSiteTexts();
+
+    function loadSavedContacts() {
+      try {
+        if (Array.isArray(window.__SWEET_CONTACTS__)) {
+          return window.__SWEET_CONTACTS__;
+        }
+        const match = (window.name || "").split("|").find((part) => part.startsWith(CONTACTS_STORAGE_KEY));
+        if (match) {
+          const parsed = JSON.parse(match.slice(CONTACTS_STORAGE_KEY.length));
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {
+        console.warn("Load contacts warning:", e);
+      }
+      return [];
+    }
+
+    function persistSavedContacts(list) {
+      try {
+        contactChannels = Array.isArray(list) ? list : [];
+        window.__SWEET_CONTACTS__ = contactChannels;
+        const serialized = CONTACTS_STORAGE_KEY + JSON.stringify(contactChannels);
+        const otherParts = (window.name || "").split("|").filter((p) => p && !p.startsWith(CONTACTS_STORAGE_KEY));
+        otherParts.push(serialized);
+        window.name = otherParts.join("|");
+      } catch (e) {
+        console.warn("Persist contacts warning:", e);
+      }
+    }
+
+    contactChannels = loadSavedContacts();
+
+    function renderContactChannels() {
+      const sectionEl = document.getElementById("contact-channels-section");
+      const publicListEl = document.getElementById("public-contact-list");
+      const adminListEl = document.getElementById("admin-contact-list");
+      const jumpBtn = document.getElementById("btn-jump-contact");
+
+      if (jumpBtn) {
+        if (contactChannels.length === 0) {
+          jumpBtn.classList.add("hidden");
+          jumpBtn.classList.remove("flex");
+        } else {
+          jumpBtn.classList.remove("hidden");
+          jumpBtn.classList.add("flex");
+        }
+      }
+
+      if (sectionEl && publicListEl) {
+        if (contactChannels.length === 0) {
+          sectionEl.classList.add("hidden");
+          publicListEl.innerHTML = "";
+        } else {
+          sectionEl.classList.remove("hidden");
+          publicListEl.innerHTML = contactChannels
+            .map((ch) => {
+              const icon = ch.icon && ch.icon.trim() ? ch.icon.trim() : "💬";
+              const rawUrl = ch.url && ch.url.trim() ? ch.url.trim() : "";
+              const safeUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : rawUrl ? `https://${rawUrl}` : "";
+              if (safeUrl) {
+                return `
+                  <a
+                    href="${escapeHtml(safeUrl)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex items-center justify-between gap-2.5 p-3 rounded-2xl bg-gradient-to-r from-pink-50 to-rose-50 hover:from-pink-100 hover:to-rose-100 border border-pink-200 transition active:scale-[0.99] group"
+                  >
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="w-9 h-9 rounded-xl bg-white border border-pink-200 flex items-center justify-center text-lg shrink-0 shadow-2xs">${escapeHtml(icon)}</span>
+                      <div class="min-w-0">
+                        <p class="text-[11px] font-bold text-berryDark truncate">${escapeHtml(ch.platform)}</p>
+                        <p class="text-xs sm:text-sm font-bold text-cocoa truncate">${escapeHtml(ch.label)}</p>
+                      </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-xl bg-berry text-white text-[11px] font-bold shrink-0 group-hover:bg-berryDark transition">ติดต่อ ↗</span>
+                  </a>
+                `;
+              }
+              return `
+                <div class="flex items-center justify-between gap-2.5 p-3 rounded-2xl bg-pink-50/80 border border-pink-200">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-9 h-9 rounded-xl bg-white border border-pink-200 flex items-center justify-center text-lg shrink-0 shadow-2xs">${escapeHtml(icon)}</span>
+                    <div class="min-w-0">
+                      <p class="text-[11px] font-bold text-berryDark truncate">${escapeHtml(ch.platform)}</p>
+                      <p class="text-xs sm:text-sm font-bold text-cocoa truncate">${escapeHtml(ch.label)}</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    data-copy-contact="${escapeHtml(ch.label)}"
+                    class="btn-copy-contact px-2.5 py-1 rounded-xl bg-white hover:bg-pink-100 text-berryDark border border-pink-200 text-[11px] font-bold shrink-0 transition"
+                  >
+                    คัดลอก
+                  </button>
+                </div>
+              `;
+            })
+            .join("");
+
+          publicListEl.querySelectorAll(".btn-copy-contact").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const text = btn.getAttribute("data-copy-contact") || "";
+              try {
+                await navigator.clipboard.writeText(text);
+                showToast(`คัดลอก "${text}" เรียบร้อยแล้วค่ะ!`);
+              } catch (_) {
+                showToast(`ช่องทางติดต่อ: ${text}`, "info");
+              }
+            });
+          });
+        }
+      }
+
+      if (adminListEl) {
+        if (contactChannels.length === 0) {
+          adminListEl.innerHTML = `<p class="text-xs text-cocoa/55 text-center py-3 bg-white/70 rounded-xl border border-dashed border-pink-200">ยังไม่มีช่องทางการติดต่อ กรอกฟอร์มด้านบนเพื่อเพิ่มได้เลยค่ะ</p>`;
+        } else {
+          adminListEl.innerHTML = contactChannels
+            .map(
+              (ch, idx) => `
+                <div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-pink-200">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-base shrink-0">${escapeHtml(ch.icon || "💬")}</span>
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-cocoa truncate">${escapeHtml(ch.platform)}: <span class="text-berryDark">${escapeHtml(ch.label)}</span></p>
+                      ${ch.url ? `<p class="text-[10px] text-cocoa/60 truncate">${escapeHtml(ch.url)}</p>` : ""}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" data-edit-contact="${idx}" class="btn-edit-contact px-2.5 py-1 rounded-lg bg-pink-50 hover:bg-pink-100 text-berryDark border border-pink-200 text-[11px] font-semibold">แก้ไข</button>
+                    <button type="button" data-del-contact="${idx}" class="btn-del-contact px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-semibold">ลบ</button>
+                  </div>
+                </div>
+              `
+            )
+            .join("");
+
+          adminListEl.querySelectorAll(".btn-edit-contact").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const idx = Number(btn.getAttribute("data-edit-contact"));
+              const item = contactChannels[idx];
+              if (!item) return;
+              document.getElementById("contact-edit-index").value = String(idx);
+              document.getElementById("contact-icon-input").value = item.icon || "💬";
+              document.getElementById("contact-platform-input").value = item.platform || "";
+              document.getElementById("contact-label-input").value = item.label || "";
+              document.getElementById("contact-url-input").value = item.url || "";
+              document.getElementById("btn-save-contact-text").textContent = "บันทึกการแก้ไข";
+              document.getElementById("btn-cancel-contact-edit").classList.remove("hidden");
+            });
+          });
+
+          adminListEl.querySelectorAll(".btn-del-contact").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const idx = Number(btn.getAttribute("data-del-contact"));
+              const nextList = contactChannels.filter((_, i) => i !== idx);
+              persistSavedContacts(nextList);
+              renderContactChannels();
+              if (isCloudReady && currentUser) {
+                try {
+                  await setDoc(getSiteSettingsDocRef(), { contacts: nextList, updatedAt: Date.now() }, { merge: true });
+                } catch (e) {
+                  console.warn("Delete contact cloud warning:", e);
+                }
+              }
+              showToast("ลบช่องทางการติดต่อเรียบร้อยแล้วค่ะ!");
+            });
+          });
+        }
+      }
+    }
+
+    function resetContactForm() {
+      document.getElementById("contact-edit-index").value = "-1";
+      document.getElementById("contact-icon-input").value = "💬";
+      document.getElementById("contact-platform-input").value = "";
+      document.getElementById("contact-label-input").value = "";
+      document.getElementById("contact-url-input").value = "";
+      document.getElementById("btn-save-contact-text").textContent = "เพิ่มช่องทางการติดต่อ";
+      document.getElementById("btn-cancel-contact-edit").classList.add("hidden");
+    }
 
     function loadSavedDecoPng() {
       try {
@@ -1222,6 +1518,10 @@
                 renderCategoryTabs();
                 renderProductGrid();
               }
+              if (Array.isArray(data.contacts)) {
+                persistSavedContacts(data.contacts);
+                renderContactChannels();
+              }
               if (typeof data.decoPng === "string") {
                 persistSavedDecoPng(data.decoPng);
                 setDecoPngPreview(data.decoPng);
@@ -1309,6 +1609,7 @@
           e.preventDefault();
           e.stopPropagation();
           selectedCategory = cat;
+          currentPage = 1;
           renderCategoryTabs();
           renderProductGrid();
         });
@@ -1320,6 +1621,7 @@
     function renderProductGrid() {
       const grid = document.getElementById("product-grid");
       const emptyState = document.getElementById("empty-state");
+      const paginationBar = document.getElementById("pagination-bar");
       if (!grid || !emptyState) return;
 
       const filtered = sweetsData.filter((item) => {
@@ -1335,14 +1637,92 @@
 
       if (filtered.length === 0) {
         grid.innerHTML = "";
+        if (paginationBar) {
+          paginationBar.classList.add("hidden");
+          paginationBar.classList.remove("flex");
+          paginationBar.innerHTML = "";
+        }
         emptyState.classList.remove("hidden");
         return;
       }
 
       emptyState.classList.add("hidden");
+      const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+      const pageItems = filtered.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+
+      if (paginationBar) {
+        if (totalPages <= 1) {
+          paginationBar.classList.add("hidden");
+          paginationBar.classList.remove("flex");
+          paginationBar.innerHTML = "";
+        } else {
+          paginationBar.classList.remove("hidden");
+          paginationBar.classList.add("flex");
+          let pagesHtml = `
+            <button
+              type="button"
+              data-page="${currentPage - 1}"
+              ${currentPage === 1 ? "disabled" : ""}
+              class="page-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                currentPage === 1
+                  ? "bg-white/60 text-cocoa/35 border-pink-100 cursor-not-allowed"
+                  : "bg-white hover:bg-pink-100 text-berryDark border-pink-200"
+              }"
+            >
+              ‹ ก่อนหน้า
+            </button>
+          `;
+          for (let p = 1; p <= totalPages; p++) {
+            pagesHtml += `
+              <button
+                type="button"
+                data-page="${p}"
+                class="page-btn w-8 h-8 rounded-xl text-xs font-bold border transition ${
+                  p === currentPage
+                    ? "bg-berry text-white border-berry shadow-soft"
+                    : "bg-white hover:bg-pink-100 text-cocoa border-pink-200"
+                }"
+              >
+                ${p}
+              </button>
+            `;
+          }
+          pagesHtml += `
+            <button
+              type="button"
+              data-page="${currentPage + 1}"
+              ${currentPage === totalPages ? "disabled" : ""}
+              class="page-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                currentPage === totalPages
+                  ? "bg-white/60 text-cocoa/35 border-pink-100 cursor-not-allowed"
+                  : "bg-white hover:bg-pink-100 text-berryDark border-pink-200"
+              }"
+            >
+              ถัดไป ›
+            </button>
+          `;
+          paginationBar.innerHTML = pagesHtml;
+          paginationBar.querySelectorAll(".page-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const targetPage = Number(btn.getAttribute("data-page"));
+              if (targetPage >= 1 && targetPage <= totalPages && targetPage !== currentPage) {
+                currentPage = targetPage;
+                renderProductGrid();
+                const tabsEl = document.getElementById("category-tabs");
+                if (tabsEl) {
+                  tabsEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                }
+              }
+            });
+          });
+        }
+      }
+
       const fallbackImg = "https://placehold.co/600x400/FFD6E7/6E354B?text=Group+Cover";
 
-      grid.innerHTML = filtered
+      grid.innerHTML = pageItems
         .map((item) => {
           const imgSrc = item.image && item.image.trim() ? item.image.trim() : fallbackImg;
           const cats = getItemCategories(item);
@@ -1663,6 +2043,7 @@
       renderProductGrid();
       renderAdminCategorySelector();
       renderAdminList();
+      renderContactChannels();
       updateBannerDeco();
     }
 
@@ -1971,6 +2352,15 @@
     }
 
     document.getElementById("btn-shop-view").addEventListener("click", () => switchMode("shop"));
+    document.getElementById("btn-jump-contact").addEventListener("click", () => {
+      switchMode("shop");
+      setTimeout(() => {
+        const contactEl = document.getElementById("contact-channels-section");
+        if (contactEl && !contactEl.classList.contains("hidden")) {
+          contactEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }, 60);
+    });
     document.getElementById("btn-admin-view").addEventListener("click", () => switchMode("admin"));
     document.getElementById("admin-subtab-site").addEventListener("click", () => switchAdminSubtab("site"));
     document.getElementById("admin-subtab-groups").addEventListener("click", () => switchAdminSubtab("groups"));
@@ -2009,6 +2399,7 @@
 
     document.getElementById("search-input").addEventListener("input", (e) => {
       searchQuery = e.target.value;
+      currentPage = 1;
       renderProductGrid();
     });
 
@@ -2132,7 +2523,8 @@
         allTabText: document.getElementById("cfg-all-tab-text").value.trim() || "ทั้งหมด",
         footerText: document.getElementById("cfg-footer-text").value.trim(),
         samplesHeading: document.getElementById("cfg-samples-heading").value.trim() || DEFAULT_SITE_TEXTS.samplesHeading,
-        samplesDesc: document.getElementById("cfg-samples-desc").value.trim()
+        samplesDesc: document.getElementById("cfg-samples-desc").value.trim(),
+        contactHeading: document.getElementById("cfg-contact-heading").value.trim() || DEFAULT_SITE_TEXTS.contactHeading
       };
 
       const btn = document.getElementById("btn-save-site-texts");
@@ -2156,6 +2548,41 @@
         btn.classList.remove("opacity-70");
       }
     });
+
+    document.getElementById("btn-save-contact-item").addEventListener("click", async () => {
+      const editIdx = Number(document.getElementById("contact-edit-index").value);
+      const icon = document.getElementById("contact-icon-input").value.trim() || "💬";
+      const platform = document.getElementById("contact-platform-input").value.trim();
+      const label = document.getElementById("contact-label-input").value.trim();
+      const url = document.getElementById("contact-url-input").value.trim();
+
+      if (!platform || !label) {
+        showToast("กรุณากรอกชื่อช่องทางและไอดี/ข้อความแสดงให้ครบค่ะ", "error");
+        return;
+      }
+
+      const nextList = [...contactChannels];
+      if (editIdx >= 0 && editIdx < nextList.length) {
+        nextList[editIdx] = { icon, platform, label, url };
+      } else {
+        nextList.push({ icon, platform, label, url });
+      }
+
+      persistSavedContacts(nextList);
+      renderContactChannels();
+      resetContactForm();
+
+      if (isCloudReady && currentUser) {
+        try {
+          await setDoc(getSiteSettingsDocRef(), { contacts: nextList, updatedAt: Date.now() }, { merge: true });
+        } catch (e) {
+          console.warn("Save contact cloud warning:", e);
+        }
+      }
+      showToast(editIdx >= 0 ? "อัปเดตช่องทางการติดต่อแล้วค่ะ!" : "เพิ่มช่องทางการติดต่อเรียบร้อยแล้วค่ะ!");
+    });
+
+    document.getElementById("btn-cancel-contact-edit").addEventListener("click", resetContactForm);
 
     document.getElementById("btn-reset-site-texts").addEventListener("click", async () => {
       persistSavedSiteTexts(DEFAULT_SITE_TEXTS);
