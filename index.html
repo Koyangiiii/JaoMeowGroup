@@ -337,7 +337,7 @@
             <!-- หมวดหมู่กลุ่ม -->
             <div>
               <div class="flex items-center justify-between mb-1">
-                <label class="block text-xs font-bold text-cocoa">หมวดหมู่กลุ่ม * (เลือกได้หลายหมวด)</label>
+                <label class="block text-xs font-bold text-cocoa">หมวดหมู่กลุ่ม * (กด × เพื่อลบหมวดที่ไม่ใช้)</label>
                 <span id="selected-cats-count" class="text-[11px] font-semibold text-berryDark">เลือกแล้ว 0 หมวด</span>
               </div>
               <div id="category-checkbox-list" class="flex flex-wrap gap-1.5 p-2.5 rounded-2xl bg-[#FFF9FB] border border-[#F2C6D7] min-h-[44px]"></div>
@@ -754,6 +754,8 @@
 
     const ITEMS_PER_PAGE = 12;
 
+    const DEFAULT_CATEGORIES = ["ชมพูนม", "แนวสวน", "พาสเทลฟุ้ง ๆ", "ดอกไม้ละมุน", "กลุ่มแนะนำ"];
+
     const SAMPLE_SWEETS = [
       {
         id: "sample-1",
@@ -817,6 +819,7 @@
     let pendingDeleteContactId = null;
     let siteTexts = { ...DEFAULT_SITE_TEXTS };
     let customCreatedCategories = [];
+    let hiddenCategories = [];
     let decorPngData = "";
     let contactChannels = [];
     let editingContactId = null;
@@ -1154,6 +1157,7 @@
       const payload = {
         siteTexts,
         customCategories: customCreatedCategories,
+        hiddenCategories,
         decorPngData,
         contactChannels,
         updatedAt: Date.now()
@@ -1178,6 +1182,11 @@
       if (Array.isArray(data.customCategories) && data.customCategories.length > 0) {
         customCreatedCategories = Array.from(
           new Set([...customCreatedCategories, ...data.customCategories.map((c) => String(c).trim()).filter(Boolean)])
+        );
+      }
+      if (Array.isArray(data.hiddenCategories)) {
+        hiddenCategories = Array.from(
+          new Set(data.hiddenCategories.map((c) => String(c).trim()).filter(Boolean))
         );
       }
       if (typeof data.decorPngData === "string" && data.decorPngData) {
@@ -1207,9 +1216,41 @@
 
     // ==================== ระบบหมวดหมู่ ====================
     function getAllCategories() {
-      const pool = new Set(["ชมพูนม", "แนวสวน", "พาสเทลฟุ้ง ๆ", "ดอกไม้ละมุน", "กลุ่มแนะนำ", ...customCreatedCategories]);
+      const hiddenSet = new Set(hiddenCategories);
+      const pool = new Set([
+        ...DEFAULT_CATEGORIES.filter((c) => !hiddenSet.has(c)),
+        ...customCreatedCategories.filter((c) => !hiddenSet.has(c))
+      ]);
       sweetsData.forEach((s) => getItemCategories(s).forEach((c) => pool.add(c)));
       return Array.from(pool);
+    }
+
+    async function deleteCategoryByName(catName) {
+      const target = String(catName || "").trim();
+      if (!target) return;
+
+      const usedCount = sweetsData.filter((s) => getItemCategories(s).includes(target)).length;
+      if (usedCount > 0) {
+        showToast(`หมวด "${target}" ยังมีกลุ่มใช้งานอยู่ ${usedCount} รายการ กรุณาเอาออกจากกลุ่มก่อนค่ะ`, "error");
+        return;
+      }
+
+      const checkedBefore = getCheckedCategoriesFromForm().filter((c) => c !== target);
+      customCreatedCategories = customCreatedCategories.filter((c) => c !== target);
+      if (DEFAULT_CATEGORIES.includes(target) && !hiddenCategories.includes(target)) {
+        hiddenCategories.push(target);
+      }
+
+      const allLabel = siteTexts.allTabText || DEFAULT_SITE_TEXTS.allTabText;
+      if (selectedCategory === target) {
+        selectedCategory = allLabel;
+      }
+
+      renderCategoryCheckboxes(checkedBefore);
+      renderCategoryTabs();
+      renderProducts();
+      await persistSiteConfigToCloud();
+      showToast(`ลบหมวดหมู่ "${target}" เรียบร้อยค่ะ`);
     }
 
     function renderCategoryTabs() {
@@ -1258,18 +1299,34 @@
       const selectedSet = new Set(normalizeCategories(selectedList, ""));
       const allCats = getAllCategories();
 
+      if (allCats.length === 0) {
+        listEl.innerHTML = `<span class="text-xs text-cocoa/60">ยังไม่มีหมวดหมู่ เพิ่มหมวดใหม่ด้านล่างได้เลยค่ะ</span>`;
+        if (countEl) countEl.textContent = "เลือกแล้ว 0 หมวด";
+        return;
+      }
+
       listEl.innerHTML = allCats
         .map((cat) => {
           const checked = selectedSet.has(cat);
           return `
-            <label class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold transition ${
+            <div class="cat-chip-wrap inline-flex items-center rounded-full text-xs font-semibold transition ${
               checked
                 ? "bg-berry text-white"
                 : "bg-white text-cocoa border border-[#F5CEDD] hover:bg-[#FFF0F5]"
             }">
-              <input type="checkbox" value="${escapeHtml(cat)}" class="sweet-cat-checkbox hidden" ${checked ? "checked" : ""} />
-              <span>${escapeHtml(cat)}</span>
-            </label>
+              <label class="cursor-pointer inline-flex items-center gap-1 pl-2.5 pr-1.5 py-1">
+                <input type="checkbox" value="${escapeHtml(cat)}" class="sweet-cat-checkbox hidden" ${checked ? "checked" : ""} />
+                <span>${escapeHtml(cat)}</span>
+              </label>
+              <button
+                type="button"
+                data-del-cat="${escapeHtml(cat)}"
+                title="ลบหมวดหมู่นี้"
+                class="btn-del-cat pr-2 pl-0.5 py-1 text-[11px] opacity-75 hover:opacity-100 leading-none"
+              >
+                ×
+              </button>
+            </div>
           `;
         })
         .join("");
@@ -1281,15 +1338,24 @@
 
       listEl.querySelectorAll(".sweet-cat-checkbox").forEach((cb) => {
         cb.addEventListener("change", () => {
-          const label = cb.closest("label");
-          if (label) {
+          const wrap = cb.closest(".cat-chip-wrap");
+          if (wrap) {
             if (cb.checked) {
-              label.className = "cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold transition bg-berry text-white";
+              wrap.className = "cat-chip-wrap inline-flex items-center rounded-full text-xs font-semibold transition bg-berry text-white";
             } else {
-              label.className = "cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold transition bg-white text-cocoa border border-[#F5CEDD] hover:bg-[#FFF0F5]";
+              wrap.className = "cat-chip-wrap inline-flex items-center rounded-full text-xs font-semibold transition bg-white text-cocoa border border-[#F5CEDD] hover:bg-[#FFF0F5]";
             }
           }
           updateCount();
+        });
+      });
+
+      listEl.querySelectorAll(".btn-del-cat").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const catName = btn.getAttribute("data-del-cat");
+          deleteCategoryByName(catName);
         });
       });
 
@@ -1706,6 +1772,7 @@
       merged.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       sweetsData = merged;
 
+      renderCategoryCheckboxes(getCheckedCategoriesFromForm());
       renderCategoryTabs();
       renderProducts();
       renderSamplesPage();
@@ -1794,6 +1861,7 @@
             writeStorageFallback(`jaomeow_site_config_${aid}`, JSON.stringify({
               siteTexts,
               customCategories: customCreatedCategories,
+              hiddenCategories,
               decorPngData,
               contactChannels
             }));
@@ -1801,6 +1869,7 @@
             fillSiteTextsForm();
             applyDecorPngToUI();
             renderContactChannels();
+            renderCategoryCheckboxes(getCheckedCategoriesFromForm());
             renderCategoryTabs();
             renderProducts();
             renderAdminSweetsList();
@@ -1877,10 +1946,11 @@
         const input = document.getElementById("new-category-input");
         const val = String(input?.value || "").trim();
         if (!val) return;
-        if (!customCreatedCategories.includes(val)) {
+        hiddenCategories = hiddenCategories.filter((c) => c !== val);
+        if (!DEFAULT_CATEGORIES.includes(val) && !customCreatedCategories.includes(val)) {
           customCreatedCategories.push(val);
-          await persistSiteConfigToCloud();
         }
+        await persistSiteConfigToCloud();
         input.value = "";
         const checked = getCheckedCategoriesFromForm();
         renderCategoryCheckboxes([...checked, val]);
