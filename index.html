@@ -1170,28 +1170,30 @@
       }
     }
 
+    function applyParsedConfig(data) {
+      if (!data || typeof data !== "object") return;
+      if (data.siteTexts && typeof data.siteTexts === "object") {
+        siteTexts = { ...DEFAULT_SITE_TEXTS, ...data.siteTexts };
+      }
+      if (Array.isArray(data.customCategories) && data.customCategories.length > 0) {
+        customCreatedCategories = Array.from(
+          new Set([...customCreatedCategories, ...data.customCategories.map((c) => String(c).trim()).filter(Boolean)])
+        );
+      }
+      if (typeof data.decorPngData === "string" && data.decorPngData) {
+        decorPngData = data.decorPngData;
+      }
+      if (Array.isArray(data.contactChannels) && data.contactChannels.length > 0) {
+        contactChannels = data.contactChannels;
+      }
+    }
+
     function loadSavedSiteTexts() {
       for (const aid of candidateAppIds) {
         try {
           const raw = readStorageFallback(`jaomeow_site_config_${aid}`);
           if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && typeof parsed === "object") {
-              if (parsed.siteTexts && typeof parsed.siteTexts === "object") {
-                siteTexts = { ...DEFAULT_SITE_TEXTS, ...parsed.siteTexts };
-              }
-              if (Array.isArray(parsed.customCategories)) {
-                customCreatedCategories = Array.from(
-                  new Set([...customCreatedCategories, ...parsed.customCategories.map((c) => String(c).trim()).filter(Boolean)])
-                );
-              }
-              if (typeof parsed.decorPngData === "string" && parsed.decorPngData) {
-                decorPngData = parsed.decorPngData;
-              }
-              if (Array.isArray(parsed.contactChannels) && parsed.contactChannels.length > 0) {
-                contactChannels = parsed.contactChannels;
-              }
-            }
+            applyParsedConfig(JSON.parse(raw));
           }
         } catch (err) {
           console.error("Failed to load local config:", err);
@@ -1717,7 +1719,7 @@
         auth = getAuth(app);
 
         sweetsColRef = collection(db, "artifacts", primaryAppId, "public", "data", "sweets");
-        configDocRef = doc(db, "artifacts", primaryAppId, "public", "data", "siteConfig");
+        configDocRef = doc(db, "artifacts", primaryAppId, "public", "data", "settings", "siteConfig");
 
         signInAnonymously(auth).catch((err) => {
           console.warn("Anonymous auth warning:", err);
@@ -1782,26 +1784,13 @@
         );
         unsubscribers.push(unsubSweets);
 
-        const cfgRef = doc(db, "artifacts", aid, "public", "data", "siteConfig");
+        const cfgRef = doc(db, "artifacts", aid, "public", "data", "settings", "siteConfig");
         const unsubCfg = onSnapshot(
           cfgRef,
           (snap) => {
             if (!snap.exists()) return;
             const data = snap.data() || {};
-            if (data.siteTexts && typeof data.siteTexts === "object") {
-              siteTexts = { ...DEFAULT_SITE_TEXTS, ...data.siteTexts };
-            }
-            if (Array.isArray(data.customCategories) && data.customCategories.length > 0) {
-              customCreatedCategories = Array.from(
-                new Set([...customCreatedCategories, ...data.customCategories.map((c) => String(c).trim()).filter(Boolean)])
-              );
-            }
-            if (typeof data.decorPngData === "string" && data.decorPngData) {
-              decorPngData = data.decorPngData;
-            }
-            if (Array.isArray(data.contactChannels) && data.contactChannels.length > 0) {
-              contactChannels = data.contactChannels;
-            }
+            applyParsedConfig(data);
             writeStorageFallback(`jaomeow_site_config_${aid}`, JSON.stringify({
               siteTexts,
               customCategories: customCreatedCategories,
